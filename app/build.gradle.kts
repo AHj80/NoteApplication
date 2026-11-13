@@ -107,12 +107,6 @@ dependencies {
     //security
     implementation(libs.tink.android)
 
-    // ktor
-    implementation(libs.ktor.client.core)
-    implementation(libs.ktor.client.android)
-    implementation(libs.kotlinserialization)
-    implementation(libs.ktor.client.content.negotiation)
-
     //supabase
     implementation(platform(libs.bom))
     implementation(libs.auth.kt)
