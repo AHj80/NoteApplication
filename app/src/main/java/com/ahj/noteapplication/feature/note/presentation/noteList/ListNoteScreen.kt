@@ -3,8 +3,6 @@ package com.ahj.noteapplication.feature.note.presentation.noteList
 import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SharedTransitionScope
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -14,14 +12,17 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -43,6 +44,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -66,6 +68,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import com.ahj.noteapplication.app.base.LocalWindowClassSize
 import com.ahj.noteapplication.app.navigation.LocalNavAnimateVisibilityScope
 import com.ahj.noteapplication.app.navigation.LocalSharedTransitionScope
 import com.ahj.noteapplication.app.navigation.Screens
@@ -79,7 +82,9 @@ import com.ahj.noteapplication.core.common.utils.stripMarkdown
 import com.ahj.noteapplication.feature.note.component.NavigationDrawer
 import com.ahj.noteapplication.feature.note.domain.model.Note
 import com.mohamedrejeb.richeditor.model.RichTextState
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 
 @Composable
@@ -90,6 +95,7 @@ fun ListNoteScreen(
 
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val drawerState = rememberDrawerState(DrawerValue.Closed)
+
 
 
 
@@ -117,17 +123,20 @@ fun ListNoteScreen(
                     }
                 }
 
-                else -> {viewModel.onEvent(event)}
+                else -> {
+                    viewModel.onEvent(event)
+                }
             }
         }
     ) {
         Scaffold(
             topBar = {
-                 NoteTopBar(uiState.stateSearching, uiState.isUnsynced, drawerState)
+                NoteTopBar(uiState.stateSearching, uiState.isUnsynced, drawerState)
             },
             containerColor = Color.Transparent,
             modifier = Modifier.systemBarsPadding()
         ) { innerPadding ->
+
             AnimatedContent(
                 targetState = uiState.listStatusScreen,
                 transitionSpec = {
@@ -172,16 +181,14 @@ fun ListNoteScreen(
                 }
             }
 
-            BottomBar {
-                if (it is ListNoteUiEvent.Navigating) {
-                    navController.navigate(Screens.CreateScreen(it.state))
-                }
-            }
         }
     }
 
-
-
+    BottomBar {
+        if (it is ListNoteUiEvent.Navigating) {
+            navController.navigate(Screens.CreateScreen(it.state))
+        }
+    }
 
     CustomAlertDialog(uiState.message, uiState.stateDialog) {
         viewModel.onEvent(ListNoteUiEvent.CloseDialog)
@@ -280,29 +287,49 @@ fun SampleNotes(
     onEvent: (ListNoteUiEvent) -> Unit
 ) {
 
+    val windowSize = LocalWindowClassSize.current
+    val cells = if (windowSize == WindowWidthSizeClass.Compact)
+        StaggeredGridCells.Fixed(1)
+    else
+        StaggeredGridCells.Adaptive(250.dp)
 
-    LazyColumn(
+    LazyVerticalStaggeredGrid(
+        columns = cells,
         modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.Top,
-        horizontalAlignment = Alignment.CenterHorizontally
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalItemSpacing = 7.dp,
+        contentPadding = PaddingValues(10.dp)
     ) {
-        items(items = item, { note -> note.id }) { note ->
 
-            NoteItem(
-                note,
-                modifier = Modifier.animateItem(
-                    fadeInSpec = tween(500),
-                    fadeOutSpec = tween(500),
-                    placementSpec = spring(stiffness = Spring.StiffnessLow)
-                ),
-                {
-                    onEvent(ListNoteUiEvent.Navigating(note.id))
-                },
-                { onEvent(ListNoteUiEvent.DeleteNote(note)) }
-            )
+        items(items = item, { it.id }) { note ->
+
+            var state by remember(note.id) { mutableStateOf(true) }
+            val scope = rememberCoroutineScope()
+
+            CustomAnimateVisibility(
+                state,
+                enter = fadeIn(tween(300)),
+                exit = fadeOut(tween(300))
+            ) {
+
+                NoteItem(
+                    note,
+                    modifier = Modifier,
+                    {
+                        onEvent(ListNoteUiEvent.Navigating(note.id))
+                    },
+                    {
+                        scope.launch {
+                            state = false
+                            delay(400.milliseconds)
+                            onEvent(ListNoteUiEvent.DeleteNote(note))
+                        }
+                    }
+                )
+            }
+
 
         }
-
     }
 
 
@@ -332,8 +359,8 @@ fun NoteItem(
         with(sharedScope) {
             GlassCard(
                 corner = RoundedCornerShape(20.dp),
+                padding = 0,
                 modifier = Modifier
-                    .padding(vertical = 10.dp)
                     .clip(RoundedCornerShape(20.dp))
                     .sharedElement(
                         rememberSharedContentState(
@@ -419,7 +446,7 @@ fun BottomBar(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(bottom = 10.dp),
+            .navigationBarsPadding(),
         contentAlignment = Alignment.BottomCenter
     ) {
         Row(

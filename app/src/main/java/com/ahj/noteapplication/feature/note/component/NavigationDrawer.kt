@@ -5,12 +5,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DrawerState
@@ -33,6 +37,7 @@ import androidx.compose.ui.unit.sp
 import androidx.fragment.app.FragmentActivity
 import com.ahj.noteapplication.BuildConfig
 import com.ahj.noteapplication.core.common.ui.component.SpacerHeight
+import com.ahj.noteapplication.core.common.ui.component.SpacerWidth
 import com.ahj.noteapplication.core.common.utils.biometricHelper
 import com.ahj.noteapplication.core.common.utils.openUrl
 import com.ahj.noteapplication.feature.note.domain.model.DrawerItems
@@ -82,10 +87,10 @@ fun NavigationDrawer(
             ) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-
                     modifier = Modifier
                         .statusBarsPadding()
                         .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
                 ) {
                     SpacerHeight(40)
                     Text(
@@ -122,60 +127,54 @@ fun NavigationDrawer(
                     }
                     SpacerHeight(40)
 
-                    Box(
-                        contentAlignment = Alignment.Center
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center,
+                        modifier = Modifier.fillMaxWidth()
+
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center,
-                            modifier = Modifier.fillMaxWidth()
 
-                        ) {
-                            Text(
-                                "ورود با اثرانگشت",
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.primary
-                            )
+                        Text(
+                            "ورود با اثرانگشت",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.primary
+                        )
 
-                        }
-                        Box(
-                            modifier = Modifier.fillMaxWidth(),
-                            contentAlignment = Alignment.CenterEnd
-                        ) {
-                            Switch(
-                                biometric,
-                                { checkChange ->
+                        Switch(
+                            biometric,
+                            { checkChange ->
 
-                                    activity?.let { activity ->
-                                        biometricHelper(
-                                            activity,
-                                            "ورود با اثر انگشت",
-                                            {
-                                                onEvent(ListNoteUiEvent.BiometricChange(checkChange))
-                                            },
-                                            {
-                                                Toast.makeText(
-                                                    context,
-                                                    "اثرانگشت احراز نشد!",
-                                                    Toast.LENGTH_SHORT
-                                                ).show()
-                                            }
-                                        )
-                                    }
-                                },
-                                colors = SwitchDefaults.colors(
-                                    checkedThumbColor = MaterialTheme.colorScheme.secondary,
-                                    checkedBorderColor = MaterialTheme.colorScheme.primary,
-                                    checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                    uncheckedThumbColor = Color.DarkGray,
-                                    uncheckedBorderColor = Color.Gray,
-                                    uncheckedTrackColor = Color.LightGray,
-                                ),
-                                modifier = Modifier.scale(0.6f)
+                                activity?.let { activity ->
+                                    biometricHelper(
+                                        activity,
+                                        "ورود با اثر انگشت",
+                                        {
+                                            onEvent(ListNoteUiEvent.BiometricChange(checkChange))
+                                        },
+                                        {
+                                            Toast.makeText(
+                                                context,
+                                                "اثرانگشت احراز نشد!",
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+                                        }
+                                    )
+                                }
+                            },
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = MaterialTheme.colorScheme.secondary,
+                                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                checkedTrackColor = MaterialTheme.colorScheme.primary,
+                                uncheckedThumbColor = Color.DarkGray,
+                                uncheckedBorderColor = Color.Gray,
+                                uncheckedTrackColor = Color.LightGray,
+                            ),
+                            modifier = Modifier.scale(0.7f)
 
-                            )
-                        }
+                        )
                     }
+
 
                     listItems.forEach { item ->
 

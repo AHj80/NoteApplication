@@ -131,7 +131,7 @@ fun SetUi(
                             LocalNavAnimateVisibilityScope provides this,
                         ) {
 
-                            BackgroundScreen() {
+                            BackgroundScreen {
                                 ListNoteScreen(navController)
                             }
 
