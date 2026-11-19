@@ -8,7 +8,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -31,6 +30,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.ContentPasteGo
 import androidx.compose.material.icons.filled.FormatBold
 import androidx.compose.material.icons.filled.FormatItalic
@@ -47,6 +47,8 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.VerticalDivider
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -56,8 +58,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
@@ -72,6 +72,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import com.ahj.noteapplication.app.base.LocalWindowClassSize
 import com.ahj.noteapplication.app.navigation.LocalNavAnimateVisibilityScope
 import com.ahj.noteapplication.app.navigation.LocalSharedTransitionScope
 import com.ahj.noteapplication.core.common.ui.component.CreateResultScreen
@@ -81,6 +82,7 @@ import com.ahj.noteapplication.core.common.ui.component.CustomAnimateVisibility
 import com.ahj.noteapplication.core.common.ui.component.CustomProgress
 import com.ahj.noteapplication.core.common.ui.component.GlassCard
 import com.ahj.noteapplication.core.common.ui.component.SpacerHeight
+import com.ahj.noteapplication.core.common.ui.component.SpacerWidth
 import com.ahj.noteapplication.feature.authentication.component.CustomAnimatedContent
 import com.ahj.noteapplication.feature.note.component.CustomModalGlass
 import com.ahj.noteapplication.feature.note.domain.model.NameTools
@@ -110,6 +112,7 @@ fun CreateNoteScreen(
     val density = LocalDensity.current
     val sharedScope = LocalSharedTransitionScope.current
     val animateScope = LocalNavAnimateVisibilityScope.current
+    val windowSize = LocalWindowClassSize.current
 
 
     with(sharedScope) {
@@ -126,53 +129,147 @@ fun CreateNoteScreen(
                     boundsTransform = { _, _ -> tween(500) },
                     placeholderSize = SharedTransitionScope.PlaceholderSize.AnimatedSize
                 )
-                .imePadding()
-
+                .then(
+                    if (windowSize == WindowWidthSizeClass.Compact)
+                        Modifier.imePadding()
+                    else
+                        Modifier
+                )
 
         ) {
+            when (windowSize) {
+                WindowWidthSizeClass.Compact -> {
 
-            Box {
+                    Box {
+                        Column {
+                            TextTitle(createUiState.titleState)
+                            TextBody(
+                                createUiState.bodyState,
+                                size = createUiState.stateFont,
+                                Modifier.weight(1f)
+                            )
+                            HorizontalDivider(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 10.dp),
+                                thickness = 2.dp,
+                                color = MaterialTheme.colorScheme.primary
+                            )
 
-                Column {
-                    TextTitle(createUiState.titleState)
-                    TextBody(
-                        createUiState.bodyState,
-                        size = createUiState.stateFont,
-                        Modifier.weight(1f)
-                    )
-                    HorizontalDivider(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 10.dp),
-                        thickness = 2.dp,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Column(
-                        modifier = Modifier
-                            .onGloballyPositioned { coordinates ->
-                                bottomBarHeight = with(density) { coordinates.size.height.toDp() }
+                            Column(
+                                modifier = Modifier
+                                    .onGloballyPositioned { coordinates ->
+                                        bottomBarHeight =
+                                            with(density) { coordinates.size.height.toDp() }
 
+                                    }
+                            ) {
+
+                                ToolsCreate(
+                                    createUiState.bodyState,
+                                    windowSize
+                                ) { createOnEvent(it) }
+                                SpacerHeight(5)
+
+                                BottomItem(
+                                    backStack = { navController.popBackStack() },
+                                    windowSize = windowSize
+                                ) { createOnEvent(it) }
                             }
-                    ) {
+                            
+                        }
 
-                        ToolsCreateNote(createUiState.bodyState) { createOnEvent(it) }
-                        SpacerHeight(5)
-
-                        BottomItem(
-                            backStack = { navController.popBackStack() }) { createOnEvent(it) }
+                        CustomAnimateVisibility(
+                            state = createUiState.selectingFontSize,
+                            modifier = Modifier
+                                .align(Alignment.BottomEnd)
+                                .padding(bottom = bottomBarHeight)
+                        ) {
+                            FontItem(
+                                createUiState.fontList,
+                                createUiState.stateFont,
+                                windowSize
+                            ) {
+                                createOnEvent(
+                                    it
+                                )
+                            }
+                        }
                     }
                 }
 
-                CustomAnimateVisibility(
-                    state = createUiState.selectingFontSize,
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(bottom = bottomBarHeight)
-                ) {
-                    FontItem(createUiState.fontList, createUiState.stateFont) {
-                        createOnEvent(
-                            it
+                else -> {
+                    Row(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        Box(
+                            Modifier.weight(0.8f)
+                        ) {
+
+                            Column {
+                                TextTitle(createUiState.titleState)
+                                TextBody(
+                                    createUiState.bodyState,
+                                    size = createUiState.stateFont,
+                                    Modifier.weight(1f)
+                                )
+
+                                Column(
+                                    modifier = Modifier
+                                        .onGloballyPositioned { coordinates ->
+                                            bottomBarHeight =
+                                                with(density) { coordinates.size.height.toDp() }
+
+                                        }
+                                ) {
+
+                                    BottomItem(
+                                        backStack = { navController.popBackStack() },
+                                        windowSize = windowSize
+                                    ) {
+                                        createOnEvent(
+                                            it
+                                        )
+                                    }
+                                }
+                            }
+
+                            CustomAnimateVisibility(
+                                state = createUiState.selectingFontSize,
+                                modifier = Modifier
+                                    .align(Alignment.BottomEnd)
+                                    .padding(bottom = bottomBarHeight)
+                            ) {
+                                FontItem(
+                                    createUiState.fontList,
+                                    createUiState.stateFont,
+                                    windowSize
+                                ) {
+                                    createOnEvent(
+                                        it
+                                    )
+                                }
+                            }
+
+                        }
+                        VerticalDivider(
+                            modifier = Modifier
+                                .fillMaxHeight()
+                                .padding(vertical = 10.dp),
+                            thickness = 2.dp,
+                            color = MaterialTheme.colorScheme.primary
                         )
+                        Box(
+                            Modifier.weight(0.07f)
+                        ) {
+                            ToolsCreate(
+                                createUiState.bodyState,
+                                windowSize
+                            ) { createOnEvent(it) }
+
+                        }
                     }
                 }
             }
@@ -189,6 +286,7 @@ fun CreateNoteScreen(
         aiUiState.aiResponse,
         createUiState.bodyState.annotatedString.text,
         aiUiState.status,
+        windowSize,
         onDismiss = { createOnEvent(CreateNoteUiEvent.ChangeModalAI(false)) },
         addTextAI = { createOnEvent(CreateNoteUiEvent.SetAIResponse(it)) }
     ) { aiViewModel.onEvent(it) }
@@ -233,7 +331,6 @@ private fun TextBody(
     LazyColumn(
         modifier = modifier
             .fillMaxWidth()
-
     ) {
 
         item {
@@ -248,7 +345,9 @@ private fun TextBody(
                     lineHeight = (size * 1.5).sp
                 ),
                 containerColor = Color.Transparent,
-                modifier = Modifier.fillParentMaxSize()
+                modifier = Modifier
+                    .imePadding()
+                    .fillParentMaxSize()
             )
         }
     }
@@ -282,27 +381,16 @@ private fun InsertNoteAction(
 }
 
 @Composable
-private fun ToolsCreateNote(
+private fun ToolsCreate(
     richText: RichTextState,
+    windowSize: WindowWidthSizeClass,
     onEvent: (CreateNoteUiEvent) -> Unit
 ) {
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
-    val isNotBlankText = richText.annotatedString.text.isNotBlank()
+    val enabledAI = richText.annotatedString.text.isNotBlank()
 
-    val aiColor = Brush.linearGradient(
-        if (isNotBlankText)
-            listOf(
-                Color(0xFF0B2AF5),
-                Color(0xFFEC4899),
-                Color(0xFF8B5CF6)
-            )
-        else
-            listOf(
-                Color.Gray,
-                Color.Gray
-            )
-    )
+
     val listIcons = listOf(
         ToolsButton(
             NameTools.BOLD,
@@ -323,65 +411,148 @@ private fun ToolsCreateNote(
     )
 
 
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceEvenly
-    ) {
+    when (windowSize) {
+        WindowWidthSizeClass.Compact -> {
 
-        IconButton(
-            {
-                focusManager.clearFocus()
-                keyboardController?.hide()
-                onEvent(CreateNoteUiEvent.ChangeModalAI(true))
-            },
-            modifier = Modifier
-                .clip(RoundedCornerShape(10.dp))
-                .background(brush = aiColor)
-                .size(35.dp),
-            colors = IconButtonDefaults.iconButtonColors(
-                containerColor = Color.Transparent,
-            ),
-
-            enabled = richText.annotatedString.text.isNotBlank()
-        ) {
-            Text(
-                "AI",
-                style = MaterialTheme.typography.titleLarge,
-                color = Color.White,
-            )
-        }
-
-        listIcons.forEach { tools ->
-
-            val isSelected = when (tools.name) {
-                NameTools.BOLD -> richText.currentSpanStyle.fontWeight == FontWeight.ExtraBold
-                NameTools.ITALIC -> richText.currentSpanStyle.fontStyle == FontStyle.Italic
-                NameTools.UNDERLINE -> richText.currentSpanStyle.textDecoration == TextDecoration.Underline
-                NameTools.FONT_SIZE -> false
-            }
-            IconButton(
-                {
-                    when (tools.name) {
-                        NameTools.BOLD -> onEvent(CreateNoteUiEvent.BoldText(richText))
-                        NameTools.ITALIC -> onEvent(CreateNoteUiEvent.ItalicText(richText))
-                        NameTools.UNDERLINE -> onEvent(CreateNoteUiEvent.UnderlineText(richText))
-                        NameTools.FONT_SIZE -> onEvent(CreateNoteUiEvent.SelectingFontSize(true))
-                    }
-
-                }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceEvenly
             ) {
-                Icon(
-                    tools.icon,
-                    "${tools.name}",
-                    tint = if (isSelected) MaterialTheme.colorScheme.primary else Color.White,
-                    modifier = Modifier.size(30.dp)
-                )
+
+                IconButton(
+                    {
+                        focusManager.clearFocus()
+                        keyboardController?.hide()
+                        onEvent(CreateNoteUiEvent.ChangeModalAI(true))
+                    },
+                    colors = IconButtonDefaults.iconButtonColors(
+                        containerColor = Color.Transparent,
+                    ),
+
+                    enabled = enabledAI
+                ) {
+
+                    Icon(
+                        Icons.Default.AutoAwesome,
+                        "AI",
+                        tint = if (enabledAI) Color.White else Color.Gray,
+                        modifier = Modifier.size(30.dp)
+                    )
+                }
+
+                listIcons.forEach { tools ->
+
+                    val isSelected = when (tools.name) {
+                        NameTools.BOLD -> richText.currentSpanStyle.fontWeight == FontWeight.ExtraBold
+                        NameTools.ITALIC -> richText.currentSpanStyle.fontStyle == FontStyle.Italic
+                        NameTools.UNDERLINE -> richText.currentSpanStyle.textDecoration == TextDecoration.Underline
+                        NameTools.FONT_SIZE -> false
+                    }
+                    IconButton(
+                        {
+                            when (tools.name) {
+                                NameTools.BOLD -> onEvent(CreateNoteUiEvent.BoldText(richText))
+                                NameTools.ITALIC -> onEvent(CreateNoteUiEvent.ItalicText(richText))
+                                NameTools.UNDERLINE -> onEvent(
+                                    CreateNoteUiEvent.UnderlineText(
+                                        richText
+                                    )
+                                )
+
+                                NameTools.FONT_SIZE -> onEvent(
+                                    CreateNoteUiEvent.SelectingFontSize(
+                                        true
+                                    )
+                                )
+                            }
+
+                        }
+                    ) {
+                        Icon(
+                            tools.icon,
+                            "${tools.name}",
+                            tint = if (isSelected) MaterialTheme.colorScheme.primary else Color.White,
+                            modifier = Modifier.size(30.dp)
+                        )
+                    }
+                }
+
+
             }
+
         }
 
+        else -> {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.SpaceEvenly
+            ) {
 
+                IconButton(
+                    {
+                        focusManager.clearFocus()
+                        keyboardController?.hide()
+                        onEvent(CreateNoteUiEvent.ChangeModalAI(true))
+                    },
+                    colors = IconButtonDefaults.iconButtonColors(
+                        containerColor = Color.Transparent,
+                    ),
+
+                    enabled = enabledAI
+                ) {
+
+                    Icon(
+                        Icons.Default.AutoAwesome,
+                        "AI",
+                        tint = if (enabledAI) Color.White else Color.Gray,
+                        modifier = Modifier.size(30.dp)
+                    )
+                }
+
+                listIcons.forEach { tools ->
+
+                    val isSelected = when (tools.name) {
+                        NameTools.BOLD -> richText.currentSpanStyle.fontWeight == FontWeight.ExtraBold
+                        NameTools.ITALIC -> richText.currentSpanStyle.fontStyle == FontStyle.Italic
+                        NameTools.UNDERLINE -> richText.currentSpanStyle.textDecoration == TextDecoration.Underline
+                        NameTools.FONT_SIZE -> false
+                    }
+                    IconButton(
+                        {
+                            when (tools.name) {
+                                NameTools.BOLD -> onEvent(CreateNoteUiEvent.BoldText(richText))
+                                NameTools.ITALIC -> onEvent(CreateNoteUiEvent.ItalicText(richText))
+                                NameTools.UNDERLINE -> onEvent(
+                                    CreateNoteUiEvent.UnderlineText(
+                                        richText
+                                    )
+                                )
+
+                                NameTools.FONT_SIZE -> onEvent(
+                                    CreateNoteUiEvent.SelectingFontSize(
+                                        true
+                                    )
+                                )
+                            }
+
+                        }
+                    ) {
+                        Icon(
+                            tools.icon,
+                            "${tools.name}",
+                            tint = if (isSelected) MaterialTheme.colorScheme.primary else Color.White,
+                            modifier = Modifier.size(30.dp)
+                        )
+                    }
+                }
+
+
+            }
+        }
     }
+
 }
 
 
@@ -389,6 +560,7 @@ private fun ToolsCreateNote(
 private fun FontItem(
     fontList: List<Int>,
     currentFont: Int,
+    windowSize: WindowWidthSizeClass,
     onEvent: (CreateNoteUiEvent) -> Unit
 ) {
 
@@ -407,27 +579,63 @@ private fun FontItem(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary),
             elevation = CardDefaults.cardElevation(4.dp)
         ) {
-            fontList.forEach { font ->
-                TextButton(
-                    onClick = { onEvent(CreateNoteUiEvent.EditFontSize(font)) },
-                    modifier = Modifier.padding(3.dp)
-                ) {
-                    Column(
-                        verticalArrangement = Arrangement.Center,
-                        horizontalAlignment = Alignment.CenterHorizontally
+            when (windowSize) {
+                WindowWidthSizeClass.Compact -> {
+                    fontList.forEach { font ->
+                        TextButton(
+                            onClick = { onEvent(CreateNoteUiEvent.EditFontSize(font)) },
+                            modifier = Modifier.padding(3.dp)
+                        ) {
+                            Column(
+                                verticalArrangement = Arrangement.Center,
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    font.toString(),
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontSize = font.sp,
+                                    color = MaterialTheme.colorScheme.secondary
+                                )
+                                if (currentFont == font)
+                                    HorizontalDivider(
+                                        modifier = Modifier.width(30.dp),
+                                        thickness = 4.dp,
+                                        color = MaterialTheme.colorScheme.secondary
+                                    )
+                            }
+                        }
+                    }
+                }
+
+                else -> {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
                     ) {
-                        Text(
-                            font.toString(),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontSize = font.sp,
-                            color = MaterialTheme.colorScheme.secondary
-                        )
-                        if (currentFont == font)
-                            HorizontalDivider(
-                                modifier = Modifier.width(30.dp),
-                                thickness = 4.dp,
-                                color = MaterialTheme.colorScheme.secondary
-                            )
+                        fontList.forEach { font ->
+                            TextButton(
+                                onClick = { onEvent(CreateNoteUiEvent.EditFontSize(font)) },
+                                modifier = Modifier.padding(3.dp)
+                            ) {
+                                Column(
+                                    verticalArrangement = Arrangement.Center,
+                                    horizontalAlignment = Alignment.CenterHorizontally
+                                ) {
+                                    Text(
+                                        font.toString(),
+                                        style = MaterialTheme.typography.titleLarge,
+                                        fontSize = font.sp,
+                                        color = MaterialTheme.colorScheme.secondary
+                                    )
+                                    if (currentFont == font)
+                                        HorizontalDivider(
+                                            modifier = Modifier.width(30.dp),
+                                            thickness = 4.dp,
+                                            color = MaterialTheme.colorScheme.secondary
+                                        )
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -440,38 +648,76 @@ private fun FontItem(
 @Composable
 private fun BottomItem(
     enabled: Boolean = true,
+    windowSize: WindowWidthSizeClass,
     backStack: () -> Unit,
     onEvent: (CreateNoteUiEvent) -> Unit
 ) {
 
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(bottom = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceEvenly
-    ) {
-        InsertNoteAction(
-            "ذخیره",
-            MaterialTheme.colorScheme.primary,
-            textColor = MaterialTheme.colorScheme.secondary,
-            enabled = enabled
-        ) {
-            onEvent(CreateNoteUiEvent.SaveNote)
-            keyboardController?.hide()
-            focusManager.clearFocus()
+
+    when (windowSize) {
+        WindowWidthSizeClass.Compact -> {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                InsertNoteAction(
+                    "ذخیره",
+                    MaterialTheme.colorScheme.primary,
+                    textColor = MaterialTheme.colorScheme.secondary,
+                    enabled = enabled
+                ) {
+                    onEvent(CreateNoteUiEvent.SaveNote)
+                    keyboardController?.hide()
+                    focusManager.clearFocus()
+                }
+
+                InsertNoteAction(
+                    "برگشت",
+                    Color.Transparent,
+                    textColor = MaterialTheme.colorScheme.primary,
+                    border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
+                ) {
+                    backStack()
+                    keyboardController?.hide()
+                }
+            }
         }
 
-        InsertNoteAction(
-            "برگشت",
-            Color.Transparent,
-            textColor = MaterialTheme.colorScheme.primary,
-            border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
-        ) {
-            backStack()
-            keyboardController?.hide()
+        else -> {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(end = 10.dp, bottom = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.End
+            ) {
+                InsertNoteAction(
+                    "ذخیره",
+                    MaterialTheme.colorScheme.primary,
+                    textColor = MaterialTheme.colorScheme.secondary,
+                    enabled = enabled
+                ) {
+                    onEvent(CreateNoteUiEvent.SaveNote)
+                    keyboardController?.hide()
+                    focusManager.clearFocus()
+                }
+                SpacerWidth(10)
+
+                InsertNoteAction(
+                    "برگشت",
+                    Color.Transparent,
+                    textColor = MaterialTheme.colorScheme.primary,
+                    border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
+                ) {
+                    backStack()
+                    keyboardController?.hide()
+                }
+            }
         }
     }
 }
@@ -483,6 +729,7 @@ private fun AIModalBottom(
     aiResponse: String?,
     bodyText: String,
     status: AIStatus,
+    windowSize: WindowWidthSizeClass,
     onDismiss: () -> Unit,
     addTextAI: (String) -> Unit,
     onEvent: (AIUiEvent) -> Unit
@@ -498,7 +745,7 @@ private fun AIModalBottom(
         UserActionAI("حل مسئله ریاضی", TextActions.PROCESS_MATH),
         UserActionAI("دستور آشپزی", TextActions.RECIPE),
 
-    )
+        )
 
 
 
@@ -517,91 +764,191 @@ private fun AIModalBottom(
             animationSpec = tween(durationMillis = 150)
         )
     ) {
-        CustomModalGlass(
-            modifier = Modifier
-                .fillMaxHeight(0.5f)
-                .navigationBarsPadding(),
-            onDismiss
-        ) {
-            CustomAnimateVisibility(processAI, exit = fadeOut(tween(200))) {
-                Row(
+        when (windowSize) {
+            WindowWidthSizeClass.Compact -> {
+                CustomModalGlass(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(end = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.End
+                        .fillMaxHeight(0.6f)
+                        .navigationBarsPadding(),
+                    onDismiss
                 ) {
-                    IconButton(
-                        { aiResponse?.let { addTextAI(it) } },
-                        colors = IconButtonDefaults.iconButtonColors(containerColor = MaterialTheme.colorScheme.secondary),
-
+                    CustomAnimateVisibility(processAI, exit = fadeOut(tween(200))) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(end = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.End
                         ) {
-                        Icon(
-                            Icons.Default.ContentPasteGo,
-                            null,
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                    IconButton(
-                        { processAI = false },
-                        colors = IconButtonDefaults.iconButtonColors(containerColor = MaterialTheme.colorScheme.secondary),
-                    ) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowForward,
-                            null,
-                            tint = MaterialTheme.colorScheme.primary
-                        )
+                            IconButton(
+                                { aiResponse?.let { addTextAI(it) } },
+                                colors = IconButtonDefaults.iconButtonColors(containerColor = MaterialTheme.colorScheme.secondary),
+
+                                ) {
+                                Icon(
+                                    Icons.Default.ContentPasteGo,
+                                    null,
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                            IconButton(
+                                { processAI = false },
+                                colors = IconButtonDefaults.iconButtonColors(
+                                    containerColor = MaterialTheme.colorScheme.secondary
+                                ),
+                                enabled = aiResponse != null
+                            ) {
+                                Icon(
+                                    Icons.AutoMirrored.Filled.ArrowForward,
+                                    null,
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                            }
+
+                        }
                     }
 
+
+                    CustomAnimatedContent(processAI) { state ->
+                        if (state) {
+                            when (status) {
+                                AIStatus.IDLE -> {}
+                                AIStatus.LOADING -> {
+                                    CustomProgress()
+                                }
+
+                                AIStatus.SUCCESS -> {
+                                    aiResponse?.let {
+                                        AIResponse(aiResponse)
+                                    }
+                                }
+
+                                AIStatus.ERROR -> {
+                                    CreateResultScreen(aiResponse)
+                                }
+                            }
+
+                        } else {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .verticalScroll(rememberScrollState())
+                                    .padding(10.dp),
+                                verticalArrangement = Arrangement.Center,
+                                horizontalAlignment = Alignment.CenterHorizontally
+
+                            ) {
+                                promptList.forEach { prompt ->
+                                    SpacerHeight(20)
+
+                                    InsertNoteAction(
+                                        prompt.prompt,
+                                        MaterialTheme.colorScheme.secondary,
+                                        MaterialTheme.colorScheme.primary
+                                    ) {
+                                        onEvent(AIUiEvent.Action(bodyText, prompt.action))
+                                        processAI = true
+                                    }
+
+                                }
+                            }
+                        }
+
+                    }
                 }
             }
 
+            else -> {
+                CustomModalGlass(
+                    modifier = Modifier
+                        .fillMaxHeight(0.9f)
+                        .navigationBarsPadding(),
+                    onDismiss
+                ) {
+                    CustomAnimateVisibility(processAI, exit = fadeOut(tween(200))) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(end = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.End
+                        ) {
+                            IconButton(
+                                { aiResponse?.let { addTextAI(it) } },
+                                colors = IconButtonDefaults.iconButtonColors(containerColor = MaterialTheme.colorScheme.secondary),
 
-            CustomAnimatedContent(processAI) { state ->
-                if (state) {
-                    when (status) {
-                        AIStatus.IDLE -> {}
-                        AIStatus.LOADING -> {
-                            CustomProgress()
-                        }
-
-                        AIStatus.SUCCESS -> {
-                            aiResponse?.let {
-                                AIResponse(aiResponse)
+                                ) {
+                                Icon(
+                                    Icons.Default.ContentPasteGo,
+                                    null,
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
                             }
-                        }
+                            IconButton(
+                                { processAI = false },
+                                colors = IconButtonDefaults.iconButtonColors(
+                                    containerColor = MaterialTheme.colorScheme.secondary
+                                ),
+                                enabled = aiResponse != null
+                            ) {
+                                Icon(
+                                    Icons.AutoMirrored.Filled.ArrowForward,
+                                    null,
+                                    tint = if (aiResponse != null) MaterialTheme.colorScheme.primary else Color.LightGray
+                                )
+                            }
 
-                        AIStatus.ERROR -> {
-                            CreateResultScreen(aiResponse)
                         }
                     }
 
-                } else {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
-                            .padding(10.dp),
-                        verticalArrangement = Arrangement.Center,
-                        horizontalAlignment = Alignment.CenterHorizontally
 
-                    ) {
-                        promptList.forEach { prompt ->
-                            SpacerHeight(20)
+                    CustomAnimatedContent(processAI) { state ->
+                        if (state) {
+                            when (status) {
+                                AIStatus.IDLE -> {}
+                                AIStatus.LOADING -> {
+                                    CustomProgress()
+                                }
 
-                            InsertNoteAction(
-                                prompt.prompt,
-                                MaterialTheme.colorScheme.secondary,
-                                MaterialTheme.colorScheme.primary
-                            ) {
-                                onEvent(AIUiEvent.Action(bodyText, prompt.action))
-                                processAI = true
+                                AIStatus.SUCCESS -> {
+                                    aiResponse?.let {
+                                        AIResponse(aiResponse)
+                                    }
+                                }
+
+                                AIStatus.ERROR -> {
+                                    CreateResultScreen(aiResponse)
+                                }
                             }
 
+                        } else {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .verticalScroll(rememberScrollState())
+                                    .padding(10.dp),
+                                verticalArrangement = Arrangement.Center,
+                                horizontalAlignment = Alignment.CenterHorizontally
+
+                            ) {
+                                promptList.forEach { prompt ->
+                                    SpacerHeight(20)
+
+                                    InsertNoteAction(
+                                        prompt.prompt,
+                                        MaterialTheme.colorScheme.secondary,
+                                        MaterialTheme.colorScheme.primary
+                                    ) {
+                                        onEvent(AIUiEvent.Action(bodyText, prompt.action))
+                                        processAI = true
+                                    }
+
+                                }
+                            }
                         }
+
                     }
                 }
-
             }
         }
     }
