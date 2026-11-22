@@ -9,3 +9,7 @@ annotation class DispatcherIO
 @Target(AnnotationTarget.FUNCTION)
 @Retention(AnnotationRetention.RUNTIME)
 annotation class Upsert
+
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class AuthModule

@@ -22,6 +22,7 @@ object NoteApiModule {
 
     private val _baseUrl = BuildConfig.SUPABASE_URL
 
+
     @Provides
     @Singleton
     fun client(

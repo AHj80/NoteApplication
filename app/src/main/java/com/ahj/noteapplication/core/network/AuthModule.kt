@@ -19,7 +19,6 @@ object AuthModule {
     @Singleton
     @Provides
     fun supabaseClient(): SupabaseClient =
-
         createSupabaseClient(
             supabaseUrl = BuildConfig.SUPABASE_URL,
             supabaseKey = BuildConfig.SUPABASE_APIKEY
