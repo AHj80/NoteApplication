@@ -2,7 +2,7 @@ package com.ahj.noteapplication.feature.note.data.local.remote
 
 import com.ahj.noteapplication.BuildConfig
 import com.ahj.noteapplication.core.common.utils.Upsert
-import com.ahj.noteapplication.core.dataStore.SessionManager
+import com.ahj.noteapplication.core.dataStore.userSettings.UserSettingsImpl
 import okhttp3.Interceptor
 import okhttp3.Response
 import retrofit2.Invocation
@@ -10,12 +10,12 @@ import javax.inject.Inject
 
 
 class NoteInterceptor @Inject constructor(
-    private val sessionManager: SessionManager
+    private val userSettingsImpl: UserSettingsImpl
 ) : Interceptor {
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
-        val token = sessionManager.accessToken()
+        val token = userSettingsImpl.accessToken()
         val invocation = request.tag(Invocation::class.java)
 
 

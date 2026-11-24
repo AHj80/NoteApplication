@@ -2,8 +2,9 @@ package com.ahj.noteapplication.feature.note.data.repository
 
 import android.util.Log
 import com.ahj.noteapplication.core.common.utils.SafeHelper
+import com.ahj.noteapplication.core.dataStore.userSettings.UserSetting
 import com.ahj.noteapplication.core.database.MyDatabase
-import com.ahj.noteapplication.core.dataStore.SessionManager
+import com.ahj.noteapplication.core.dataStore.userSettings.UserSettingsImpl
 import com.ahj.noteapplication.feature.note.data.local.db.DAO.NoteDAO
 import com.ahj.noteapplication.feature.note.data.local.remote.NoteApiService
 import com.ahj.noteapplication.feature.note.data.local.remote.dto.AIRequestDto
@@ -24,7 +25,7 @@ class NoteRepositoryImpl @Inject constructor(
     private val api: NoteApiService,
     private val safeHelper: SafeHelper,
     private val worker: NoteWorkerScheduler,
-    private val sessionManager: SessionManager,
+    private val userSettings: UserSetting,
     private val database: MyDatabase
 ) : RepositoryNote {
 
@@ -33,7 +34,7 @@ class NoteRepositoryImpl @Inject constructor(
 
         val insertRoom = safeHelper.safeDatabase {
             noteDAO.upsertNote(
-                note.toEntity(false, sessionManager.getUserId())
+                note.toEntity(false, userSettingsImpl.getUserId())
             )
         }
 
@@ -42,7 +43,7 @@ class NoteRepositoryImpl @Inject constructor(
         }
 
         val networkSync = safeHelper.safeNetwork {
-            api.insertNote(note.toDto(sessionManager.getUserId()))
+            api.insertNote(note.toDto(userSettingsImpl.getUserId()))
         }
 
         if (networkSync.isSuccess) {
@@ -102,7 +103,7 @@ class NoteRepositoryImpl @Inject constructor(
             noteDAO.upsertNote(
                 note.toEntity(
                     false,
-                    sessionManager.getUserId()
+                    userSettingsImpl.getUserId()
                 )
             )
         }
@@ -114,7 +115,7 @@ class NoteRepositoryImpl @Inject constructor(
         val networkSync =
             safeHelper.safeNetwork {
                 api.insertNote(
-                    note.toDto(sessionManager.getUserId())
+                    note.toDto(userSettingsImpl.getUserId())
                 )
             }
 
@@ -187,7 +188,7 @@ class NoteRepositoryImpl @Inject constructor(
 
     override suspend fun logout() {
         try {
-            sessionManager.deleteSession()
+            userSettingsImpl.deleteUserSetting()
             database.clearAllTables()
         }catch (e: Exception){
             Log.e("ERROR_LOGOUT",e.message.toString())

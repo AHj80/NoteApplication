@@ -43,7 +43,7 @@ object AuthRetModule {
 
     @[Provides Singleton AuthModule]
     fun provideAuthRetrofit(
-        client: OkHttpClient,
+        @AuthModule client: OkHttpClient,
         json: Json
     ): Retrofit =
         Retrofit.Builder()
@@ -53,6 +53,6 @@ object AuthRetModule {
             .build()
 
     @[Provides Singleton AuthModule]
-    fun provideAuthApi(retrofit: Retrofit): AuthApiService =
+    fun provideAuthApi(@AuthModule retrofit: Retrofit): AuthApiService =
         retrofit.create(AuthApiService::class.java)
 }

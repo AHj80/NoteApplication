@@ -1,4 +1,4 @@
-package com.ahj.noteapplication.feature.authentication.presentations.changePass
+package com.ahj.noteapplication.feature.note.presentation.changePass
 
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.layout.Arrangement

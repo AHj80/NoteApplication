@@ -1,9 +1,8 @@
 package com.ahj.noteapplication.feature.authentication.presentations.splash
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.ahj.noteapplication.core.dataStore.SessionManager
+import com.ahj.noteapplication.core.dataStore.userSettings.UserSettingsImpl
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,7 +17,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 @HiltViewModel
 class SplashViewModel @Inject constructor(
-    private val sessionManager: SessionManager
+    private val userSettingsImpl: UserSettingsImpl
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SplashUiState())
@@ -43,8 +42,8 @@ class SplashViewModel @Inject constructor(
 
         viewModelScope.launch {
             delay(2000.milliseconds)
-            val session = sessionManager.getSessionResult()
-            val biometric = sessionManager.biometricEnable.first()
+            val session = userSettingsImpl.getSessionResult()
+            val biometric = userSettingsImpl.biometricEnable.first()
             if (biometric) {
                 _uiState.update {
                     it.copy(

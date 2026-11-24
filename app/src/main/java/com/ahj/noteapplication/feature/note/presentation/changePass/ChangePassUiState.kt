@@ -1,4 +1,4 @@
-package com.ahj.noteapplication.feature.authentication.presentations.changePass
+package com.ahj.noteapplication.feature.note.presentation.changePass
 
 data class ChangePassUiState(
     val status: ChangePassStatus = ChangePassStatus.IDLE,

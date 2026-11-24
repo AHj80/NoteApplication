@@ -1,4 +1,4 @@
-package com.ahj.noteapplication.core.dataStore
+package com.ahj.noteapplication.core.dataStore.di
 
 import android.content.Context
 import androidx.datastore.core.DataStore

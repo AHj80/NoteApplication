@@ -36,13 +36,8 @@ class SafeHelper @Inject constructor() {
             }
             Result.failure(customException)
         }
-    }
 
-    suspend fun <T> authenticationHandler(request: suspend () -> T): Result<T> {
-        return try {
-            val response = request()
-            Result.success(response)
-        } catch (e: Exception) {
+        catch (e: Exception) {
             val customException = when (e) {
                 is IOException -> Exception("اتصال اینترنت خود را بررسی کنید.")
                 is RestException -> {
@@ -75,6 +70,7 @@ class SafeHelper @Inject constructor() {
         }
     }
 
+
     suspend fun <T> safeDatabase(request: suspend () -> T): Result<T> {
         return try {
             val result = request()
@@ -105,7 +101,7 @@ class SafeHelper @Inject constructor() {
             }
             Result.failure(Exception(exception))
         }
-        catch (e: IOException){
+        catch (_: IOException){
             Result.failure(Exception("اتصال اینترنت خود را بررسی کنید."))
         }
         catch (e: Exception) {

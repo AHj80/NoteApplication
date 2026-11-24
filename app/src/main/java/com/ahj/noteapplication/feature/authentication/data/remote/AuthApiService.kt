@@ -2,9 +2,10 @@ package com.ahj.noteapplication.feature.authentication.data.remote
 
 import com.ahj.noteapplication.feature.authentication.data.remote.dto.AuthRequestDto
 import com.ahj.noteapplication.feature.authentication.data.remote.dto.AuthResponseDto
+import com.ahj.noteapplication.feature.authentication.data.remote.dto.ForgetPassDto
 import com.ahj.noteapplication.feature.authentication.data.remote.dto.RefreshTokenDto
 import com.ahj.noteapplication.feature.authentication.data.remote.dto.ResendOtpDto
-import com.ahj.noteapplication.feature.authentication.data.remote.dto.VerifyingRegisterDto
+import com.ahj.noteapplication.feature.authentication.data.remote.dto.VerifyingOtpDto
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.POST
@@ -15,30 +16,35 @@ interface AuthApiService {
 
     @POST("auth/v1/signup")
     suspend fun register(
-     @Body dto: AuthRequestDto
+        @Body dto: AuthRequestDto
     ): Response<Unit>
 
 
     @POST("auth/v1/verify")
-    suspend fun verifyingRegister(
-        @Body dto: VerifyingRegisterDto
-    ): AuthResponseDto
+    suspend fun verifyingOtp(
+        @Body dto: VerifyingOtpDto
+    ): Response<AuthResponseDto>
 
     @POST("auth/v1/resend")
     suspend fun resendOtp(
         @Body dto: ResendOtpDto
     ): Response<Unit>
 
-    @POST("auth/v1/token?grant_type=password")
+    @POST("auth/v1/token")
     suspend fun login(
+        @Query("grant_type") grantType: String = "password",
         @Body dto: AuthRequestDto
-    ): AuthResponseDto
+    ): Response<AuthResponseDto>
 
 
-    @POST("auth/v1/token?grant_type=refresh_token")
-    suspend fun refreshToken(
-        @Query("grant_type") grantType: String = "refresh_token",
-        @Body dto: RefreshTokenDto
-    ): AuthResponseDto
+
+
+    @POST("auth/v1/otp")
+    suspend fun forgetPass(
+        @Body dto: ForgetPassDto
+    ): Response<Unit>
+
+
+
 
 }

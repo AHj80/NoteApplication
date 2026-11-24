@@ -1,0 +1,41 @@
+package com.ahj.noteapplication.core.dataStore.authentication
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+
+
+class AuthDataStoreImpl(
+    private val dataStore: DataStore<Preferences>
+) : AuthDataStore {
+
+
+    companion object {
+        private val ACCESS_TOKEN = stringPreferencesKey("access_token")
+        private val REFRESH_TOKEN = stringPreferencesKey("refresh_token")
+    }
+
+    override suspend fun getAccessToken() =
+        dataStore.data.map {
+            it[ACCESS_TOKEN]
+        }.first()
+
+    override suspend fun getRefreshToken() =
+        dataStore.data.map {
+            it[REFRESH_TOKEN]
+        }.first()
+
+    override suspend fun saveToken(access: String, refresh: String) {
+        dataStore.edit {
+            it[ACCESS_TOKEN] = access
+            it[REFRESH_TOKEN] = refresh
+        }
+    }
+
+    override suspend fun deleteTokens() {
+        dataStore.edit { it.clear() }
+    }
+}

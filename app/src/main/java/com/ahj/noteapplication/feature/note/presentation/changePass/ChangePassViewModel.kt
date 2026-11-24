@@ -1,10 +1,9 @@
-package com.ahj.noteapplication.feature.authentication.presentations.changePass
+package com.ahj.noteapplication.feature.note.presentation.changePass
 
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ahj.noteapplication.feature.authentication.domain.model.ChangePassword
-import com.ahj.noteapplication.feature.authentication.domain.repository.AuthenticationRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,7 +15,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ChangePassViewModel @Inject constructor(
-    private val repository: AuthenticationRepository
+
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ChangePassUiState())
@@ -55,7 +54,7 @@ class ChangePassViewModel @Inject constructor(
             val passData = ChangePassword(state.stateNewPass, state.stateCurrentPass)
 
             _uiState.update { it.copy(status = ChangePassStatus.LOADING, message = null) }
-            repository.changePass(passData)
+            repository.forgetPass(state.)
                 .onSuccess {
                     _uiState.update {
                         it.copy(

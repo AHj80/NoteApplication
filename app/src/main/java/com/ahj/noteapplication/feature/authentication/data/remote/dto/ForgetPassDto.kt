@@ -5,9 +5,8 @@ import kotlinx.serialization.Serializable
 
 
 @Serializable
-data class VerifyingRegisterDto(
+data class ForgetPassDto(
     val email: String,
-    @SerialName("token")
-    val otpCode: String,
-    val type: String = "signup"
+    @SerialName("create_user")
+    val createUser: String = "false"
 )
