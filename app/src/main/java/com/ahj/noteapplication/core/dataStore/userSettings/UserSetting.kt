@@ -6,9 +6,11 @@ interface UserSetting {
 
     suspend fun saveUserData(email: String, id: String)
 
-    suspend fun getUserEmail(): String?
+     fun getUserEmail(): Flow<String>
 
     suspend fun getUserSession(): String?
+
+    suspend fun getUserId(): String
 
     suspend fun changeBiometricEnabled(state: Boolean)
 

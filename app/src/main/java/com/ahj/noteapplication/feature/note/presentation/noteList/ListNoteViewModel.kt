@@ -3,9 +3,9 @@ package com.ahj.noteapplication.feature.note.presentation.noteList
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ahj.noteapplication.core.common.utils.DispatcherIO
-import com.ahj.noteapplication.core.dataStore.userSettings.UserSettingsImpl
+import com.ahj.noteapplication.core.dataStore.userSettings.UserSetting
 import com.ahj.noteapplication.feature.note.domain.model.Note
-import com.ahj.noteapplication.feature.note.domain.repository.RepositoryNote
+import com.ahj.noteapplication.feature.note.domain.repository.NoteRepository
 import com.ahj.noteapplication.feature.note.domain.usecase.DeleteNoteUseCase
 import com.ahj.noteapplication.feature.note.domain.usecase.GetNoteDataUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -22,8 +22,8 @@ import javax.inject.Inject
 class ListNoteViewModel @Inject constructor(
     private val getNoteDataUseCase: GetNoteDataUseCase,
     private val deleteNoteUseCase: DeleteNoteUseCase,
-    private val repositoryNote: RepositoryNote,
-    private val userSettingsImpl: UserSettingsImpl,
+    private val noteRepository: NoteRepository,
+    private val userSettings: UserSetting,
     @DispatcherIO private val dispatcherIO: CoroutineDispatcher
 ) : ViewModel() {
 
@@ -130,14 +130,14 @@ class ListNoteViewModel @Inject constructor(
 
     private fun validatingBiometric(state: Boolean){
         viewModelScope.launch {
-                userSettingsImpl.changeBiometricEnabled(state)
+                userSettings.changeBiometricEnabled(state)
         }
     }
 
 
     private fun logout() {
         viewModelScope.launch(dispatcherIO) {
-            repositoryNote.logout()
+            noteRepository.logout()
         }
     }
 

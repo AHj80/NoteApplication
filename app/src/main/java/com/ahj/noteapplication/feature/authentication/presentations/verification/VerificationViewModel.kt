@@ -1,14 +1,11 @@
 package com.ahj.noteapplication.feature.authentication.presentations.verification
 
-import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.ahj.noteapplication.app.navigation.Screens
-import com.ahj.noteapplication.feature.authentication.domain.model.VerifyOtpModel
-import com.ahj.noteapplication.feature.authentication.domain.useCase.ResendOtpUseCase
-import com.ahj.noteapplication.feature.authentication.domain.useCase.VerifyOtpUseCase
+import com.ahj.noteapplication.feature.authentication.domain.repository.AuthenticationRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,8 +19,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 @HiltViewModel
 class VerificationViewModel @Inject constructor(
-    private val verifyOtpUseCase: VerifyOtpUseCase,
-    private val resendOtpUseCase: ResendOtpUseCase,
+    private val repository: AuthenticationRepository,
     private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
@@ -62,11 +58,11 @@ class VerificationViewModel @Inject constructor(
 
    private fun verificationOtp() {
 
-        val verifyRequest = VerifyOtpModel(_args.email, _uiState.value.stateOtp)
+
 
         viewModelScope.launch {
             _uiState.update { it.copy(status = VerificationStatus.LOADING, message = null) }
-            verifyOtpUseCase(verifyRequest)
+            repository.otpVerify(_args.email , _uiState.value.stateOtp)
 
                 .onSuccess {
                     _uiState.update {
@@ -99,8 +95,8 @@ class VerificationViewModel @Inject constructor(
                     message = null
                 )
             }
-            Log.i("ahj_resend",_args.email)
-            resendOtpUseCase(_args.email)
+
+            repository.resendOtp(_args.email)
                 .onSuccess {
 
                     _uiState.update {

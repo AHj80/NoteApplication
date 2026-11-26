@@ -182,13 +182,13 @@ fun ListNoteScreen(
             }
 
         }
-    }
-
-    BottomBar {
-        if (it is ListNoteUiEvent.Navigating) {
-            navController.navigate(Screens.CreateScreen(it.state))
+        BottomBar {
+            if (it is ListNoteUiEvent.Navigating) {
+                navController.navigate(Screens.CreateScreen(it.state))
+            }
         }
     }
+
 
     CustomAlertDialog(uiState.message, uiState.stateDialog) {
         viewModel.onEvent(ListNoteUiEvent.CloseDialog)

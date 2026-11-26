@@ -54,7 +54,7 @@ fun SplashScreen(
     LaunchedEffect(uiState.navigation) {
 
         uiState.navigation?.let { session ->
-            if (session) {
+            if (!session) {
                 when (uiState.status) {
                     SplashStatus.BIOMETRIC -> biometricChecking(
                         activity,

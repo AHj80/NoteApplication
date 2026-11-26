@@ -1,12 +1,12 @@
 package com.ahj.noteapplication.feature.note.domain.usecase
 
 import com.ahj.noteapplication.feature.note.domain.model.TextActions
-import com.ahj.noteapplication.feature.note.domain.repository.RepositoryNote
+import com.ahj.noteapplication.feature.note.domain.repository.NoteRepository
 import javax.inject.Inject
 
 
 class TextPromptUseCase @Inject constructor(
-    private val repository: RepositoryNote
+    private val repository: NoteRepository
 ) {
 
     suspend operator fun invoke(text: String, actions: TextActions): Result<String> {

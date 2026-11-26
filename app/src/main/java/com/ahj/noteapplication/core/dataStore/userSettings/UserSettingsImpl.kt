@@ -24,15 +24,22 @@ class UserSettingsImpl @Inject constructor(
     }
 
 
-    override suspend fun getUserEmail() =
+    override fun getUserEmail(): Flow<String> =
         dataStore.data.map {
-            it[USER_EMAIL]
-        }.first()
+            it[USER_EMAIL] ?: ""
+        }
 
     override suspend fun getUserSession() =
         dataStore.data.map {
             it[USER_SESSION]
         }.first()
+
+    override suspend fun getUserId(): String =
+        requireNotNull(
+            dataStore.data.map {
+                it[USER_SESSION]
+            }.first()
+        )
 
 
     override suspend fun saveUserData(email: String, id: String) {
@@ -58,47 +65,6 @@ class UserSettingsImpl @Inject constructor(
         }
     }
 
-    //----------------------------------------------------------------------------------------------
-
-
-    /*suspend fun getSessionResult(): Boolean {
-        return try {
-            auth.awaitInitialization()
-            val session = auth.currentSessionOrNull()
-            session != null
-        } catch (e: IOException) {
-
-            true
-        } catch (e: Exception) {
-            false
-        }
-    }
-
-    fun accessToken(): String? = auth.currentAccessTokenOrNull()
-
-    fun userEmail(): Flow<String> {
-
-        return flow {
-            val email = auth.currentUserOrNull()?.email
-            emit(email ?: "Guest")
-        }
-    }
-
-
-    suspend fun getUserId(): String {
-        auth.awaitInitialization()
-
-        return requireNotNull(
-            auth.currentUserOrNull()?.id
-        ) {
-            "user authentication failed"
-        }
-    }
-
-    fun validateToken(): SharedFlow<SessionStatus> = auth.sessionStatus
-
-    suspend fun deleteSession() = auth.sessionManager.deleteSession()
-*/
 
 
 }

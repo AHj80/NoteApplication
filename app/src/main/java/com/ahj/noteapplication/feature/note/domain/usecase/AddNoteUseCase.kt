@@ -1,12 +1,12 @@
 package com.ahj.noteapplication.feature.note.domain.usecase
 
 import com.ahj.noteapplication.feature.note.domain.model.Note
-import com.ahj.noteapplication.feature.note.domain.repository.RepositoryNote
+import com.ahj.noteapplication.feature.note.domain.repository.NoteRepository
 import java.util.UUID
 import javax.inject.Inject
 
 class AddNoteUseCase @Inject constructor(
-    private val repositoryNote: RepositoryNote
+    private val noteRepository: NoteRepository
 ) {
 
 
@@ -21,7 +21,7 @@ class AddNoteUseCase @Inject constructor(
         return if (title.isEmpty())
             Result.failure(IllegalArgumentException("Data is Empty"))
         else
-            repositoryNote.addNote(
+            noteRepository.addNote(
                 Note(
                     id = id,
                     title = title,

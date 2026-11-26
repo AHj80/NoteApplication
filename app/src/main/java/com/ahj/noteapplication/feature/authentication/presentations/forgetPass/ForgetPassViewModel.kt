@@ -2,9 +2,7 @@ package com.ahj.noteapplication.feature.authentication.presentations.forgetPass
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.ahj.noteapplication.feature.authentication.domain.model.VerifyOtpModel
-import com.ahj.noteapplication.feature.authentication.domain.useCase.SendResetPassOtpUseCase
-import com.ahj.noteapplication.feature.authentication.domain.useCase.VerifyResetPassOtpUseCase
+import com.ahj.noteapplication.feature.authentication.domain.repository.AuthenticationRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -19,8 +17,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 @HiltViewModel
 class ForgetPassViewModel @Inject constructor(
-    private val sendResetPassOtpUseCase: SendResetPassOtpUseCase,
-    private val verifyResetPassOtpUseCase: VerifyResetPassOtpUseCase
+    private val repository: AuthenticationRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ForgetPassUiState())
@@ -51,7 +48,7 @@ class ForgetPassViewModel @Inject constructor(
     private fun sendOtp() {
         viewModelScope.launch {
             _uiState.update { it.copy(status = ForgetPassStatus.LOADING, message = null) }
-            sendResetPassOtpUseCase(_uiState.value.stateEmail)
+            repository.forgetPass(_uiState.value.stateEmail)
                 .onSuccess {
                     _uiState.update {
                         it.copy(
@@ -79,11 +76,10 @@ class ForgetPassViewModel @Inject constructor(
 
     private fun verifyOtp() {
         val state = _uiState.value
-        val verifyOtp = VerifyOtpModel(state.stateEmail, state.stateOtp)
         viewModelScope.launch {
             _uiState.update { it.copy(status = ForgetPassStatus.LOADING, message = null) }
 
-            verifyResetPassOtpUseCase(verifyOtp)
+            repository.verifyForgetPassOtp(state.stateEmail, state.stateOtp)
                 .onSuccess {
                     _uiState.update {
                         it.copy(

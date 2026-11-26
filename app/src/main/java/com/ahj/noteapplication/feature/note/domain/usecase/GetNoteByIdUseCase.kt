@@ -1,13 +1,13 @@
 package com.ahj.noteapplication.feature.note.domain.usecase
 
-import com.ahj.noteapplication.feature.note.domain.repository.RepositoryNote
+import com.ahj.noteapplication.feature.note.domain.repository.NoteRepository
 import javax.inject.Inject
 
 
 class GetNoteByIdUseCase @Inject constructor(
-     private val repositoryNote: RepositoryNote
+     private val noteRepository: NoteRepository
 ) {
 
-    suspend operator fun invoke(id: String) = repositoryNote.getNoteById(id)
+    suspend operator fun invoke(id: String) = noteRepository.getNoteById(id)
 
 }

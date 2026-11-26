@@ -1,9 +1,9 @@
 package com.ahj.noteapplication.core.network
 
 import com.ahj.noteapplication.BuildConfig
-import com.ahj.noteapplication.core.common.utils.AuthModule
-import com.ahj.noteapplication.feature.authentication.data.remote.AuthApiService
-import com.ahj.noteapplication.feature.authentication.data.remote.interceptor.ApiKeyInterceptor
+import com.ahj.noteapplication.core.common.utils.RefreshClient
+import com.ahj.noteapplication.feature.note.data.local.remote.NoteApiService
+import com.ahj.noteapplication.feature.note.data.local.remote.RefreshTokenInterceptor
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import dagger.Module
 import dagger.Provides
@@ -16,43 +16,42 @@ import retrofit2.Retrofit
 import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
 
+
 @Module
 @InstallIn(SingletonComponent::class)
-object AuthRetModule {
+object RefreshTokenModule {
 
 
-    private val base_Url = BuildConfig.SUPABASE_URL
-
-    @[Provides Singleton AuthModule]
-    fun provideJson() = Json {
-        ignoreUnknownKeys = true
-    }
-
-
-    @[Provides Singleton AuthModule]
-    fun provideAuthClient(
-        apiKey: ApiKeyInterceptor
+    @Singleton
+    @Provides
+    @RefreshClient
+    fun provideRefreshClient(
+        interceptor: RefreshTokenInterceptor
     ): OkHttpClient =
         OkHttpClient.Builder()
+            .addInterceptor(interceptor)
             .readTimeout(35, TimeUnit.SECONDS)
             .writeTimeout(35, TimeUnit.SECONDS)
             .connectTimeout(35, TimeUnit.SECONDS)
-            .addInterceptor(apiKey)
             .build()
 
 
-    @[Provides Singleton AuthModule]
-    fun provideAuthRetrofit(
-        @AuthModule client: OkHttpClient,
+    @Singleton
+    @Provides
+    @RefreshClient
+    fun provideRefreshRetrofit(
+        @RefreshClient client: OkHttpClient,
         json: Json
     ): Retrofit =
         Retrofit.Builder()
             .client(client)
-            .baseUrl(base_Url)
+            .baseUrl(BuildConfig.SUPABASE_URL)
             .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
             .build()
 
-    @[Provides Singleton AuthModule]
-    fun provideAuthApi(@AuthModule retrofit: Retrofit): AuthApiService =
-        retrofit.create(AuthApiService::class.java)
+    @RefreshClient
+    @Provides
+    @Singleton
+    fun provideApiService(@RefreshClient retrofit: Retrofit): NoteApiService =
+        retrofit.create(NoteApiService::class.java)
 }

@@ -6,6 +6,8 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.dagger)
     alias(libs.plugins.kotlinserialization)
+    alias(libs.plugins.firebase.crashlytics)
+    alias(libs.plugins.google.services)
 }
 
 android {
@@ -88,6 +90,7 @@ dependencies {
 
     // retrofit
     implementation(libs.retrofit2)
+    implementation(libs.httplogging)
 
     // coroutine
     implementation(libs.coroutine.android)
@@ -133,6 +136,11 @@ dependencies {
 
     //biometric
     implementation(libs.biometric)
+
+    // crashlytics
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.analytics)
+    implementation(libs.firebase.crashlytics)
 
 
     //Unit test

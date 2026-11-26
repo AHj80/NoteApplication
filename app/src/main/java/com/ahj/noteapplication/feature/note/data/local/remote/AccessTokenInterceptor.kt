@@ -2,21 +2,23 @@ package com.ahj.noteapplication.feature.note.data.local.remote
 
 import com.ahj.noteapplication.BuildConfig
 import com.ahj.noteapplication.core.common.utils.Upsert
-import com.ahj.noteapplication.core.dataStore.userSettings.UserSettingsImpl
+import com.ahj.noteapplication.core.tokenManager.TokenManager
+import kotlinx.coroutines.runBlocking
 import okhttp3.Interceptor
 import okhttp3.Response
 import retrofit2.Invocation
 import javax.inject.Inject
 
 
-class NoteInterceptor @Inject constructor(
-    private val userSettingsImpl: UserSettingsImpl
+class AccessTokenInterceptor @Inject constructor(
+    private val tokenManager: TokenManager
 ) : Interceptor {
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
-        val token = userSettingsImpl.accessToken()
+        val token = runBlocking { tokenManager.getAccessToken() }
         val invocation = request.tag(Invocation::class.java)
+
 
 
         val newRequest = request.newBuilder()

@@ -11,5 +11,13 @@ annotation class DispatcherIO
 annotation class Upsert
 
 @Qualifier
-@Retention(AnnotationRetention.BINARY)
-annotation class AuthModule
+@Retention(AnnotationRetention.RUNTIME)
+annotation class AuthClient
+
+@Qualifier
+@Retention(AnnotationRetention.RUNTIME)
+annotation class PublicClient
+
+@Qualifier
+@Retention(AnnotationRetention.RUNTIME)
+annotation class RefreshClient
