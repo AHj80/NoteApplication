@@ -3,7 +3,9 @@ package com.ahj.noteapplication.app.navigation
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -28,7 +30,7 @@ import com.ahj.noteapplication.app.base.MainUiEvent
 import com.ahj.noteapplication.app.base.MainViewModel
 import com.ahj.noteapplication.core.common.ui.component.BackgroundScreen
 import com.ahj.noteapplication.feature.authentication.presentations.auth.AuthenticationScreen
-import com.ahj.noteapplication.feature.authentication.presentations.changePass.ChangePasswordScreen
+import com.ahj.noteapplication.feature.note.presentation.changePass.ChangePasswordScreen
 import com.ahj.noteapplication.feature.authentication.presentations.forgetPass.ForgetPassScreen
 import com.ahj.noteapplication.feature.authentication.presentations.splash.SplashScreen
 import com.ahj.noteapplication.feature.authentication.presentations.verification.VerificationScreen
@@ -78,8 +80,8 @@ fun SetUi(
                     startDestination = Screens.SplashScreen,
                     enterTransition = { enterTransition },
                     exitTransition = { exitTransition },
-                    popEnterTransition = { enterTransition },
-                    popExitTransition = { exitTransition }
+                    popEnterTransition = { popEnterTransition },
+                    popExitTransition = { popExitTransition }
 
                 ) {
 
@@ -170,26 +172,56 @@ private const val TRANSITION_DURATION = 350
 
 // ورود به صفحه (Enter)
 private val enterTransition = slideInVertically(
-    initialOffsetY = { fullHeight -> fullHeight / 4 },
+    initialOffsetY = { fullHeight -> fullHeight / 8 },
     animationSpec = tween(
         durationMillis = TRANSITION_DURATION,
-
-        )
+        easing = FastOutSlowInEasing
+    )
 ) + fadeIn(
     animationSpec = tween(
-        durationMillis = TRANSITION_DURATION
+        durationMillis = (TRANSITION_DURATION * 0.85f).toInt(),
+        easing = LinearOutSlowInEasing
     )
 )
 
 // خروج از صفحه (Exit)
 private val exitTransition = slideOutVertically(
-    targetOffsetY = { fullHeight -> -fullHeight / 4 },
+    targetOffsetY = { fullHeight -> -fullHeight / 8 },
     animationSpec = tween(
         durationMillis = TRANSITION_DURATION,
         easing = FastOutSlowInEasing
     )
 ) + fadeOut(
     animationSpec = tween(
-        durationMillis = TRANSITION_DURATION
+        durationMillis = (TRANSITION_DURATION * 0.75f).toInt(),
+        easing = FastOutLinearInEasing
+    )
+)
+
+// بازگشت به صفحه قبلی (Pop Enter)
+private val popEnterTransition = slideInVertically(
+    initialOffsetY = { fullHeight -> -fullHeight / 8 },
+    animationSpec = tween(
+        durationMillis = TRANSITION_DURATION,
+        easing = FastOutSlowInEasing
+    )
+) + fadeIn(
+    animationSpec = tween(
+        durationMillis = (TRANSITION_DURATION * 0.85f).toInt(),
+        easing = LinearOutSlowInEasing
+    )
+)
+
+// بسته شدن صفحه فعلی در بازگشت (Pop Exit)
+private val popExitTransition = slideOutVertically(
+    targetOffsetY = { fullHeight -> fullHeight / 8 },
+    animationSpec = tween(
+        durationMillis = TRANSITION_DURATION,
+        easing = FastOutSlowInEasing
+    )
+) + fadeOut(
+    animationSpec = tween(
+        durationMillis = (TRANSITION_DURATION * 0.75f).toInt(),
+        easing = FastOutLinearInEasing
     )
 )

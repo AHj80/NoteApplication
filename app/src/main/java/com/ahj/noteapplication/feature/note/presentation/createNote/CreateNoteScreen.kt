@@ -176,7 +176,7 @@ fun CreateNoteScreen(
                                     windowSize = windowSize
                                 ) { createOnEvent(it) }
                             }
-                            
+
                         }
 
                         CustomAnimateVisibility(

@@ -1,26 +1,21 @@
 package com.ahj.noteapplication.feature.authentication.presentations.auth
 
-import android.util.Patterns
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.ahj.noteapplication.feature.authentication.domain.model.LoginModel
-import com.ahj.noteapplication.feature.authentication.domain.model.RegisterModel
-import com.ahj.noteapplication.feature.authentication.domain.useCase.LoginUseCase
-import com.ahj.noteapplication.feature.authentication.domain.useCase.RegisterUseCase
+import com.ahj.noteapplication.feature.authentication.domain.repository.AuthenticationRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.net.PasswordAuthentication
 import javax.inject.Inject
 
 
 @HiltViewModel
 class AuthenticationViewModel @Inject constructor(
-    private val loginUseCase: LoginUseCase,
-    private val registerUseCase: RegisterUseCase,
+    private val repository: AuthenticationRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AuthenticationUiState())
@@ -69,11 +64,11 @@ class AuthenticationViewModel @Inject constructor(
 
     private fun login() {
 
-        val loginModel =
-            LoginModel(email = _uiState.value.stateEmail, password = _uiState.value.statePass)
+        val state = _uiState.value
+
         viewModelScope.launch {
             _uiState.update { it.copy(status = AuthenticationStatus.LOADING, error = null) }
-            loginUseCase(loginModel)
+            repository.login(state.stateEmail , state.statePass)
                 .onSuccess {
                     _uiState.update {
                         it.copy(
@@ -89,6 +84,7 @@ class AuthenticationViewModel @Inject constructor(
                             error = error.message
                         )
                     }
+                    Log.e("test" , error.message.toString())
 
                 }
         }
@@ -96,11 +92,10 @@ class AuthenticationViewModel @Inject constructor(
     }
 
     private fun register() {
-        val registerModel =
-            RegisterModel(email = _uiState.value.stateEmail, password = _uiState.value.statePass)
+        val state = _uiState.value
         viewModelScope.launch {
             _uiState.update { it.copy(status = AuthenticationStatus.LOADING, message = null) }
-            registerUseCase(registerModel)
+            repository.register(state.stateEmail , state.statePass)
                 .onSuccess {
                     _uiState.update {
                         it.copy(

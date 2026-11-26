@@ -1,17 +1,19 @@
 package com.ahj.noteapplication.feature.note.data.repository
 
 import android.util.Log
+import com.ahj.noteapplication.core.common.utils.PublicClient
 import com.ahj.noteapplication.core.common.utils.SafeHelper
+import com.ahj.noteapplication.core.dataStore.userSettings.UserSetting
 import com.ahj.noteapplication.core.database.MyDatabase
-import com.ahj.noteapplication.core.dataStore.SessionManager
 import com.ahj.noteapplication.feature.note.data.local.db.DAO.NoteDAO
 import com.ahj.noteapplication.feature.note.data.local.remote.NoteApiService
 import com.ahj.noteapplication.feature.note.data.local.remote.dto.AIRequestDto
+import com.ahj.noteapplication.feature.note.data.local.remote.dto.ChangePassDto
 import com.ahj.noteapplication.feature.note.data.mapper.toDomain
 import com.ahj.noteapplication.feature.note.data.mapper.toDto
 import com.ahj.noteapplication.feature.note.data.mapper.toEntity
 import com.ahj.noteapplication.feature.note.domain.model.Note
-import com.ahj.noteapplication.feature.note.domain.repository.RepositoryNote
+import com.ahj.noteapplication.feature.note.domain.repository.NoteRepository
 import com.ahj.noteapplication.feature.note.worker.NoteWorkerScheduler
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -19,21 +21,21 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import javax.inject.Inject
 
-class NoteRepositoryImpl @Inject constructor(
+class NoteImplRepository @Inject constructor(
     private val noteDAO: NoteDAO,
-    private val api: NoteApiService,
+    @PublicClient private val api: NoteApiService,
     private val safeHelper: SafeHelper,
     private val worker: NoteWorkerScheduler,
-    private val sessionManager: SessionManager,
-    private val database: MyDatabase
-) : RepositoryNote {
+    private val userSettings: UserSetting,
+    private val database: MyDatabase,
+) : NoteRepository {
 
 
     override suspend fun addNote(note: Note): Result<Unit> {
 
         val insertRoom = safeHelper.safeDatabase {
             noteDAO.upsertNote(
-                note.toEntity(false, sessionManager.getUserId())
+                note.toEntity(false, userSettings.getUserId())
             )
         }
 
@@ -42,7 +44,7 @@ class NoteRepositoryImpl @Inject constructor(
         }
 
         val networkSync = safeHelper.safeNetwork {
-            api.insertNote(note.toDto(sessionManager.getUserId()))
+            api.insertNote(note.toDto(userSettings.getUserId()))
         }
 
         if (networkSync.isSuccess) {
@@ -102,7 +104,7 @@ class NoteRepositoryImpl @Inject constructor(
             noteDAO.upsertNote(
                 note.toEntity(
                     false,
-                    sessionManager.getUserId()
+                    userSettings.getUserId()
                 )
             )
         }
@@ -114,7 +116,7 @@ class NoteRepositoryImpl @Inject constructor(
         val networkSync =
             safeHelper.safeNetwork {
                 api.insertNote(
-                    note.toDto(sessionManager.getUserId())
+                    note.toDto(userSettings.getUserId())
                 )
             }
 
@@ -185,9 +187,18 @@ class NoteRepositoryImpl @Inject constructor(
         return noteDAO.getExistsUnsynced()
     }
 
+    override suspend fun changePassword(pass: String): Result<Unit> {
+        val dto = ChangePassDto(password = pass)
+        return safeHelper.safeNetwork {
+            api.changePassword(dto)
+        }
+    }
+
+
+
     override suspend fun logout() {
         try {
-            sessionManager.deleteSession()
+            userSettings.deleteUserSetting()
             database.clearAllTables()
         }catch (e: Exception){
             Log.e("ERROR_LOGOUT",e.message.toString())

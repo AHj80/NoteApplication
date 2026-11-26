@@ -25,6 +25,7 @@ class MainActivity : FragmentActivity() {
         enableEdgeToEdge()
 
         setContent {
+
             val windowClassSize = calculateWindowSizeClass(this)
 
             CompositionLocalProvider(LocalWindowClassSize provides windowClassSize.widthSizeClass) {

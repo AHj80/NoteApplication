@@ -1,8 +1,10 @@
 package com.ahj.noteapplication.core.network
 
 import com.ahj.noteapplication.BuildConfig
+import com.ahj.noteapplication.core.common.utils.PublicClient
+import com.ahj.noteapplication.feature.note.data.local.remote.AccessTokenInterceptor
 import com.ahj.noteapplication.feature.note.data.local.remote.NoteApiService
-import com.ahj.noteapplication.feature.note.data.local.remote.NoteInterceptor
+import com.ahj.noteapplication.feature.note.data.local.remote.NoteAuthenticator
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import dagger.Module
 import dagger.Provides
@@ -20,38 +22,38 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object NoteApiModule {
 
-    private val _baseUrl = BuildConfig.SUPABASE_URL
+    private const val BASE_URL = BuildConfig.SUPABASE_URL
 
+
+    @PublicClient
     @Provides
     @Singleton
     fun client(
-        noteInterceptor: NoteInterceptor
+        accessTokenInterceptor: AccessTokenInterceptor,
+        authenticator: NoteAuthenticator
     ): OkHttpClient =
         OkHttpClient.Builder()
-            .addInterceptor(noteInterceptor)
+            .addInterceptor(accessTokenInterceptor)
+            .authenticator(authenticator)
             .readTimeout(35, TimeUnit.SECONDS)
             .writeTimeout(35, TimeUnit.SECONDS)
             .connectTimeout(35, TimeUnit.SECONDS)
             .build()
 
-
+    @PublicClient
     @Provides
     @Singleton
-    fun provideJson(): Json = Json { ignoreUnknownKeys = true }
-
-
-    @Provides
-    @Singleton
-    fun provideRetrofit(client: OkHttpClient, json: Json): Retrofit =
+    fun provideRetrofit(@PublicClient client: OkHttpClient, json: Json): Retrofit =
         Retrofit.Builder()
-            .baseUrl(_baseUrl)
+            .baseUrl(BASE_URL)
             .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
             .client(client)
             .build()
 
+    @PublicClient
     @Provides
     @Singleton
-    fun provideApiService(retrofit: Retrofit): NoteApiService =
+    fun provideApiService(@PublicClient retrofit: Retrofit): NoteApiService =
         retrofit.create(NoteApiService::class.java)
 
 }
