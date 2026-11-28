@@ -1,6 +1,5 @@
 package com.ahj.noteapplication.feature.note.presentation.changePass
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ahj.noteapplication.feature.note.domain.repository.NoteRepository
@@ -31,10 +30,6 @@ class ChangePassViewModel @Inject constructor(
                 _uiState.update { it.copy(stateConfirmPass = event.state) }
             }
 
-            is ChangePassUiEvent.ChangeCurrentPass -> {
-                _uiState.update { it.copy(stateCurrentPass = event.state) }
-            }
-
             is ChangePassUiEvent.ChangeNewPass -> {
                 _uiState.update { it.copy(stateNewPass = event.state) }
             }
@@ -63,7 +58,6 @@ class ChangePassViewModel @Inject constructor(
                     }
                 }
                 .onFailure { error ->
-                    Log.e("ahj_Error", error.message.toString())
                     _uiState.update {
                         it.copy(
                             status = ChangePassStatus.ERROR,

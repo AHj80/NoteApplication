@@ -22,11 +22,11 @@ class AccessTokenInterceptor @Inject constructor(
 
 
         val newRequest = request.newBuilder()
-            .addHeader("apikey", BuildConfig.SUPABASE_APIKEY)
+            .header("apikey", BuildConfig.SUPABASE_APIKEY)
             .addHeader("Prefer", "return=representation")
             .apply {
                 if (!token.isNullOrBlank()) {
-                    addHeader("Authorization", "Bearer $token")
+                    header("Authorization", "Bearer $token")
                 }
             }
             .apply {

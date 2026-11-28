@@ -5,13 +5,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -37,7 +35,6 @@ import androidx.compose.ui.unit.sp
 import androidx.fragment.app.FragmentActivity
 import com.ahj.noteapplication.BuildConfig
 import com.ahj.noteapplication.core.common.ui.component.SpacerHeight
-import com.ahj.noteapplication.core.common.ui.component.SpacerWidth
 import com.ahj.noteapplication.core.common.utils.biometricHelper
 import com.ahj.noteapplication.core.common.utils.openUrl
 import com.ahj.noteapplication.feature.note.domain.model.DrawerItems
@@ -230,7 +227,8 @@ fun NavigationDrawer(
                     ) {
                         Text(
                             "v  ${BuildConfig.VERSION_NAME}",
-                            modifier = Modifier.navigationBarsPadding()
+                            modifier = Modifier.navigationBarsPadding(),
+                            color = Color.White
                         )
                     }
 

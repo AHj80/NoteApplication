@@ -1,6 +1,5 @@
 package com.ahj.noteapplication.feature.authentication.presentations.auth
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ahj.noteapplication.feature.authentication.domain.repository.AuthenticationRepository
@@ -84,7 +83,6 @@ class AuthenticationViewModel @Inject constructor(
                             error = error.message
                         )
                     }
-                    Log.e("test" , error.message.toString())
 
                 }
         }

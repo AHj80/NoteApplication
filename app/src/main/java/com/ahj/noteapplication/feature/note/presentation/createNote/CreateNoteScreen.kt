@@ -824,7 +824,7 @@ private fun AIModalBottom(
                                 }
 
                                 AIStatus.ERROR -> {
-                                    CreateResultScreen(aiResponse)
+                                    CreateResultScreen(aiResponse , 5)
                                 }
                             }
 

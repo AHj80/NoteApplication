@@ -11,8 +11,9 @@ import okhttp3.Response
 import okhttp3.Route
 import java.io.IOException
 import javax.inject.Inject
+import javax.inject.Singleton
 
-
+@Singleton
 class NoteAuthenticator @Inject constructor(
     private val tokenManager: TokenManager,
     private val userSetting: UserSetting,
@@ -28,12 +29,12 @@ class NoteAuthenticator @Inject constructor(
 
     override fun authenticate(route: Route?, response: Response): Request? {
 
-
         val failedToken = response.request.header(HEADER)?.removePrefix("$TOKEN_TYPE ")?.trim()
 
         if (failedToken.isNullOrBlank()) {
             return null
         }
+
 
         if (responseCount(response) >= MAX_ATTEMPTS) {
             return null
@@ -54,6 +55,7 @@ class NoteAuthenticator @Inject constructor(
             if (currentRefreshToken.isNullOrBlank()) {
                 return null
             }
+
             val newToken = try {
                 runBlocking { noteApiService.refreshToken(dto = RefreshTokenDto(currentRefreshToken)) }
             } catch (_: IOException) {
@@ -62,8 +64,10 @@ class NoteAuthenticator @Inject constructor(
 
             if (!newToken.isSuccessful) {
                 runBlocking {
-                    tokenManager.deleteTokens()
-                    userSetting.deleteUserSetting()
+                    if (newToken.code() in 400..403) {
+                        tokenManager.deleteTokens()
+                        userSetting.deleteUserSetting()
+                    }
                 }
                 return null
             }
@@ -74,9 +78,11 @@ class NoteAuthenticator @Inject constructor(
                 userSetting.saveUserData(body.user.email, body.user.id)
             }
 
+
             return response.request.newBuilder()
                 .header(HEADER, "$TOKEN_TYPE ${body.accessToken}")
                 .build()
+
         }
 
 

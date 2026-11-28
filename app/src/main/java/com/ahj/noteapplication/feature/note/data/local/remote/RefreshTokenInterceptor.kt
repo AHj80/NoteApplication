@@ -25,7 +25,6 @@ class RefreshTokenInterceptor @Inject constructor(
             .apply {
                 if (!refreshToken.isNullOrBlank())
                     addHeader(HEADER, "$TOKEN_TYPE $refreshToken")
-
                 addHeader("apikey", BuildConfig.SUPABASE_APIKEY)
             }.build()
 

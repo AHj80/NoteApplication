@@ -1,6 +1,5 @@
 package com.ahj.noteapplication.core.common.utils
 
-import io.github.jan.supabase.exceptions.RestException
 import kotlinx.serialization.SerializationException
 import retrofit2.HttpException
 import retrofit2.Response
@@ -24,7 +23,9 @@ class SafeHelper @Inject constructor() {
                     Result.success(Unit as T)
                 }
             } else {
-                Result.failure(Exception("خطای سرور: ${response.errorBody()?.string()}"))
+                val message =
+                    customExceptions(response.code(), response.errorBody()?.string().orEmpty())
+                Result.failure(Exception(message))
             }
         } catch (e: Exception) {
             val customException = when (e) {
@@ -32,38 +33,6 @@ class SafeHelper @Inject constructor() {
                 is IOException -> Exception("اتصال اینترنت خود را بررسی کنید.")
                 is HttpException -> Exception("خطای شبکه: ${e.code()}")
                 is SerializationException -> Exception("خطا در پردازش اطلاعات دریافت شده. ${e.message}")
-                else -> Exception("خطای ناشناخته: ${e.message}")
-            }
-            Result.failure(customException)
-        }
-
-        catch (e: Exception) {
-            val customException = when (e) {
-                is IOException -> Exception("اتصال اینترنت خود را بررسی کنید.")
-                is RestException -> {
-                    when (e.error) {
-                        "invalid_credentials", "invalid_grant" ->
-                            Exception("ایمیل یا رمز عبور اشتباه است.")
-
-                        "email_not_confirmed" ->
-                            Exception("لطفاً ابتدا ایمیل خود را تایید کنید.")
-
-                        "user_already_exists" ->
-                            Exception("این ایمیل قبلاً ثبت‌ نام شده است.")
-
-                        "current_password_required" ->
-                            Exception("رمز فعلی وارد شده اشتباه میباشد")
-
-                        "otp_expired" ->
-                            Exception("کد تایید منقضی شده است")
-
-                        "سهمیهٔ شما تکمیل شده است. حداکثر ۵ درخواست موفق در هر بازهٔ ۲۴ ساعته مجاز است."->
-                            Exception("سهمیهٔ شما تکمیل شده است. حداکثر ۵ درخواست موفق در هر بازهٔ ۲۴ ساعته مجاز است.")
-
-                        else -> Exception("خطا از سمت سرور: ${e.error}")
-                    }
-                }
-
                 else -> Exception(e.localizedMessage ?: "خطای ناشناخته رخ داده است.")
             }
             Result.failure(customException)
@@ -91,21 +60,47 @@ class SafeHelper @Inject constructor() {
                     Result.failure(Exception("محتوای پاسخ خالی میباشد"))
                 }
             } else {
-                Result.failure(Exception("خطای سرور: ${response.errorBody()?.string()}"))
+
+                Result.failure(
+                    Exception(
+                        if (response.code() == 429) "سهمیهٔ شما تکمیل شده است. حداکثر ۵ درخواست موفق در هر بازهٔ ۲۴ ساعته مجاز است."
+                        else "خطای سرور: ${response.errorBody()?.string()}"
+
+                    )
+                )
             }
-        }catch (e: HttpException) {
-            val exception = when(e.code()){
+        } catch (e: HttpException) {
+            val exception = when (e.code()) {
                 401 -> "خطای احراز هویت در سرور"
                 500 -> "خطای داخلی در سرور یا ارتباط با AI"
                 else -> "خطای سرور با کد: ${e.code()}"
             }
             Result.failure(Exception(exception))
-        }
-        catch (_: IOException){
+        } catch (_: IOException) {
             Result.failure(Exception("اتصال اینترنت خود را بررسی کنید."))
-        }
-        catch (e: Exception) {
+        } catch (e: Exception) {
             Result.failure(Exception("خطای ناشناخته: ${e.localizedMessage}"))
+        }
+    }
+
+    private fun customExceptions(code: Int, error: String): String {
+        return when {
+            code == 401 -> "نشست شما منقضی شده است. لطفاً دوباره وارد شوید."
+            code == 403 -> "شما دسترسی لازم برای انجام این عملیات را ندارید."
+            "invalid_credentials" in error || "invalid_grant" in error -> "ایمیل یا رمز عبور اشتباه است."
+            "email_not_confirmed" in error -> "لطفاً ابتدا ایمیل خود را تایید کنید."
+            "current_password_required" in error || "invalid_current_password" in error ||
+                    "wrong_password" in error -> "رمز عبور فعلی وارد شده اشتباه است."
+
+            "user_already_exists" in error -> "این ایمیل قبلاً ثبت‌نام شده است."
+            "same_password" in error || "same_password" in error || "password_same_as_old" in error ||
+                    "password should be different" in error -> "رمز عبور جدید نباید با رمز فعلی یکسان باشد."
+
+            "weak_password" in error || "password_too_weak" in error ||
+                    "password_too_weak" in error -> "رمز عبور جدید خیلی ضعیف است؛ رمز قوی‌تری انتخاب کنید."
+
+            "otp_expired" in error -> "کد تایید منقضی شده است."
+            else -> "خطا از سمت سرور: $error"
         }
     }
 }

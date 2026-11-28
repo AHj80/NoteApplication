@@ -98,13 +98,6 @@ fun ChangePasswordScreen(
                     }
 
                     InsertTextFieldAuth(
-                        value = uiState.stateCurrentPass,
-                        onValueChange = { onEvent(ChangePassUiEvent.ChangeCurrentPass(it)) },
-                        "رمز فعلی"
-                    )
-                    SpacerHeight(30)
-
-                    InsertTextFieldAuth(
                         value = uiState.stateNewPass,
                         onValueChange = { onEvent(ChangePassUiEvent.ChangeNewPass(it)) },
                         "رمز جدید"
@@ -118,7 +111,6 @@ fun ChangePasswordScreen(
                     )
 
                     ConfirmButton(
-                        uiState.stateCurrentPass,
                         uiState.stateConfirmPass,
                         uiState.stateNewPass
                     ) { event ->
@@ -234,14 +226,13 @@ private fun ShowInfoPassword(
 
 @Composable
 private fun ConfirmButton(
-    currentPass: String,
     confirmPass: String,
     newPass: String,
     onEvent: (ChangePassUiEvent) -> Unit
 ) {
 
-    val enabled = remember(currentPass, confirmPass, newPass) {
-        currentPass.regexPass() && confirmPass.regexPass() && newPass == confirmPass && newPass.regexPass()
+    val enabled = remember( confirmPass, newPass) {
+        confirmPass.regexPass() && newPass == confirmPass && newPass.regexPass()
     }
 
 

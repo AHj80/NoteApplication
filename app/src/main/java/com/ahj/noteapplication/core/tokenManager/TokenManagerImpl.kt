@@ -1,11 +1,11 @@
 package com.ahj.noteapplication.core.tokenManager
 
-import com.ahj.noteapplication.BuildConfig
 import com.ahj.noteapplication.core.dataStore.authentication.AuthDataStore
 import com.ahj.noteapplication.core.security.CryptoManager
 import javax.inject.Inject
+import javax.inject.Singleton
 
-
+@Singleton
 class TokenManagerImpl @Inject constructor(
     private val authDataStore: AuthDataStore,
     private val cryptoManager: CryptoManager
@@ -17,6 +17,7 @@ class TokenManagerImpl @Inject constructor(
         authDataStore.saveToken(access, refresh)
     }
 
+
     override suspend fun getAccessToken(): String? {
 
         val accessKey = authDataStore.getAccessToken() ?: return null
@@ -27,7 +28,7 @@ class TokenManagerImpl @Inject constructor(
             return null
         }
 
-        return "sss"
+        return accessToken
     }
 
     override suspend fun getRefreshToken(): String? {

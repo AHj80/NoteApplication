@@ -1,7 +1,6 @@
 package com.ahj.noteapplication.app.base
 
 import android.app.Application
-import android.util.Log
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import com.ahj.noteapplication.BuildConfig
@@ -29,7 +28,7 @@ class MyApplication : Application(), Configuration.Provider {
 
     override val workManagerConfiguration: Configuration
         get()  {
-            Log.d("WorkerDebug", "Custom WorkManager configuration")
+
             return Configuration.Builder()
                 .setWorkerFactory(workerFactory)
                 .build()

@@ -13,6 +13,7 @@ import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.PUT
 import retrofit2.http.Query
 
 interface NoteApiService {
@@ -43,7 +44,7 @@ interface NoteApiService {
         @Body prompt: AIRequestDto
     ): Response<AIResponseDto>
 
-    @POST("auth/v1/user")
+    @PUT("auth/v1/user")
     suspend fun changePassword(
         @Body dto: ChangePassDto
     ): Response<Unit>
