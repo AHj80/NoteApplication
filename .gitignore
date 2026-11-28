@@ -21,6 +21,8 @@ local.properties
 # فایل‌های کش اندروید استودیو
 .idea/
 .gradle/
+/app/google-services.json
+.kotlin
 
 
 
