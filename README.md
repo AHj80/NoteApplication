@@ -40,6 +40,7 @@ Download Apk(coming soon)
 - پیاده‌سازی بر پایه Clean Architecture
 - الگوی معماری MVVM
 - ورود با اثرانگشت
+- طراحی واکنش پذیر در تمامی جهات صفحه
 
 ---
 
@@ -61,6 +62,7 @@ Download Apk(coming soon)
 - Navigation Component
 - Work Manager
 - Biometric(fingerprint)
+- Responsive UI
 
 
 ---
@@ -97,7 +99,7 @@ feature/
 # 📄 Status
 
 
-نسخه دوم در وضعیت پایدار میباشد، همچنین برای استقاده از اپلیکیشن نیاز به حداقل اندروید 7 میباشد. 
+نسخه دوم در وضعیت پایدار میباشد، همچنین برای استقاده از اپلیکیشن نیاز به حداقل اندروید 9 میباشد. 
 
 ---
 
