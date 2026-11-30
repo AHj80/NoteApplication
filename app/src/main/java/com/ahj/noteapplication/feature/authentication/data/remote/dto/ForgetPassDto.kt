@@ -8,5 +8,5 @@ import kotlinx.serialization.Serializable
 data class ForgetPassDto(
     val email: String,
     @SerialName("create_user")
-    val createUser: String = "false"
+    val createUser: Boolean = false
 )

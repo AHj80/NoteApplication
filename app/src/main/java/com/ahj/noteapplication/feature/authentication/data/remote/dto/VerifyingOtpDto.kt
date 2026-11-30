@@ -9,5 +9,5 @@ data class VerifyingOtpDto(
     val email: String,
     @SerialName("token")
     val otpCode: String,
-    val type: String = "signup"
+    val type: String = "email"
 )

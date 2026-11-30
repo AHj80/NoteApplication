@@ -1,4 +1,4 @@
-package com.ahj.noteapplication.feature.authentication.presentations.auth
+package com.ahj.noteapplication.feature.authentication.presentation.auth
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -77,7 +77,8 @@ fun AuthenticationScreen(
 
                         }
                     }
-
+                
+                onEvent(AuthenticationUiEvent.StatusAfterNavigate)
             }
 
             AuthenticationStatus.SUCCESS_LOGIN ->{
@@ -88,6 +89,7 @@ fun AuthenticationScreen(
                     }
                 }
 
+                onEvent(AuthenticationUiEvent.StatusAfterNavigate)
             }
             else -> {}
         }

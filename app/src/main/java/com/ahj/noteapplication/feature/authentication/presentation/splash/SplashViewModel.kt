@@ -1,4 +1,4 @@
-package com.ahj.noteapplication.feature.authentication.presentations.splash
+package com.ahj.noteapplication.feature.authentication.presentation.splash
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

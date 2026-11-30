@@ -1,4 +1,4 @@
-package com.ahj.noteapplication.feature.authentication.presentations.auth
+package com.ahj.noteapplication.feature.authentication.presentation.auth
 
 
 

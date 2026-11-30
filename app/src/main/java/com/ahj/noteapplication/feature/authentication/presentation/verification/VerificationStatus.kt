@@ -1,4 +1,4 @@
-package com.ahj.noteapplication.feature.authentication.presentations.verification
+package com.ahj.noteapplication.feature.authentication.presentation.verification
 
 enum class VerificationStatus {
 

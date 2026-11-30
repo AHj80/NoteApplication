@@ -25,10 +25,10 @@ object AuthenticationModule {
 
     private const val BASE_URL = BuildConfig.SUPABASE_URL
 
-
-    @[Provides Singleton]
-    fun provideJson() = Json {
-        ignoreUnknownKeys = true
+    private val logging = HttpLoggingInterceptor{
+        Log.d("httpLog" , it)
+    }.apply {
+        level = HttpLoggingInterceptor.Level.BODY
     }
 
 
@@ -41,6 +41,7 @@ object AuthenticationModule {
             .writeTimeout(35, TimeUnit.SECONDS)
             .connectTimeout(35, TimeUnit.SECONDS)
             .addInterceptor(apiKey)
+            .addInterceptor(logging)
             .build()
 
 

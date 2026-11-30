@@ -41,7 +41,7 @@ class AuthenticationRepositoryImpl @Inject constructor(
     }
 
     override suspend fun otpVerify(email: String, otp: String): Result<Unit> {
-        val dto = VerifyingOtpDto(email, otp)
+        val dto = VerifyingOtpDto(email = email, otpCode = otp)
         return safeHelper.safeNetwork {
             api.verifyingOtp(dto)
         }.map { response ->
@@ -65,7 +65,7 @@ class AuthenticationRepositoryImpl @Inject constructor(
     }
 
     override suspend fun verifyForgetPassOtp(email: String, otp: String): Result<Unit> {
-        val dto = VerifyingOtpDto(email = email, otpCode = otp, type = "email")
+        val dto = VerifyingOtpDto(email = email, otpCode = otp)
         return safeHelper.safeNetwork {
             api.verifyingOtp(dto)
         }.map { response ->

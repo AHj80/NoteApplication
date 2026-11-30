@@ -29,11 +29,11 @@ import androidx.navigation.compose.rememberNavController
 import com.ahj.noteapplication.app.base.MainUiEvent
 import com.ahj.noteapplication.app.base.MainViewModel
 import com.ahj.noteapplication.core.common.ui.component.BackgroundScreen
-import com.ahj.noteapplication.feature.authentication.presentations.auth.AuthenticationScreen
+import com.ahj.noteapplication.feature.authentication.presentation.auth.AuthenticationScreen
 import com.ahj.noteapplication.feature.note.presentation.changePass.ChangePasswordScreen
-import com.ahj.noteapplication.feature.authentication.presentations.forgetPass.ForgetPassScreen
-import com.ahj.noteapplication.feature.authentication.presentations.splash.SplashScreen
-import com.ahj.noteapplication.feature.authentication.presentations.verification.VerificationScreen
+import com.ahj.noteapplication.feature.authentication.presentation.forgetPass.ForgetPassScreen
+import com.ahj.noteapplication.feature.authentication.presentation.splash.SplashScreen
+import com.ahj.noteapplication.feature.authentication.presentation.verification.VerificationScreen
 import com.ahj.noteapplication.feature.note.presentation.createNote.CreateNoteScreen
 import com.ahj.noteapplication.feature.note.presentation.noteList.ListNoteScreen
 

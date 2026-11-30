@@ -10,8 +10,11 @@ import com.ahj.noteapplication.feature.note.domain.usecase.DeleteNoteUseCase
 import com.ahj.noteapplication.feature.note.domain.usecase.GetNoteDataUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.update
@@ -29,6 +32,9 @@ class ListNoteViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(ListNoteUiState())
     val uiState: StateFlow<ListNoteUiState> = _uiState.asStateFlow()
+
+    private val _message = MutableSharedFlow<String>()
+    val message: SharedFlow<String> = _message.asSharedFlow()
 
     init {
         getNoteData()
@@ -58,14 +64,10 @@ class ListNoteViewModel @Inject constructor(
                 deleteNote(event.note)
             }
 
-            is ListNoteUiEvent.CloseDialog -> {
-                _uiState.update { it.copy(stateDialog = false) }
-            }
 
             is ListNoteUiEvent.Logout -> logout()
 
             is ListNoteUiEvent.BiometricChange -> validatingBiometric(event.state)
-
 
 
             else -> {}
@@ -122,15 +124,16 @@ class ListNoteViewModel @Inject constructor(
     private fun deleteNote(note: Note) {
         viewModelScope.launch {
             val delete = deleteNoteUseCase(note)
-            if (delete)
-                _uiState.update { it.copy(stateDialog = true, message = "با موفقیت حذف گردید") }
+            if (delete){
+                _message.emit("با موفقیت حذف گردید")
+            }
         }
     }
 
 
-    private fun validatingBiometric(state: Boolean){
+    private fun validatingBiometric(state: Boolean) {
         viewModelScope.launch {
-                userSettings.changeBiometricEnabled(state)
+            userSettings.changeBiometricEnabled(state)
         }
     }
 

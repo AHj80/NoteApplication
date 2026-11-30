@@ -3,7 +3,6 @@ package com.ahj.noteapplication.feature.authentication.data.remote
 import com.ahj.noteapplication.feature.authentication.data.remote.dto.AuthRequestDto
 import com.ahj.noteapplication.feature.authentication.data.remote.dto.AuthResponseDto
 import com.ahj.noteapplication.feature.authentication.data.remote.dto.ForgetPassDto
-import com.ahj.noteapplication.feature.authentication.data.remote.dto.RefreshTokenDto
 import com.ahj.noteapplication.feature.authentication.data.remote.dto.ResendOtpDto
 import com.ahj.noteapplication.feature.authentication.data.remote.dto.VerifyingOtpDto
 import retrofit2.Response
@@ -25,7 +24,7 @@ interface AuthApiService {
         @Body dto: VerifyingOtpDto
     ): Response<AuthResponseDto>
 
-    @POST("auth/v1/resend")
+    @POST("auth/v1/otp")
     suspend fun resendOtp(
         @Body dto: ResendOtpDto
     ): Response<Unit>

@@ -52,7 +52,7 @@ class ChangePassViewModel @Inject constructor(
                     _uiState.update {
                         it.copy(
                             status = ChangePassStatus.SUCCESS,
-                            message = "رمز عبور ب موفقیت تغییر یافت",
+                            message = "رمز عبور با موفقیت تغییر یافت",
                             stateDialog = true
                         )
                     }

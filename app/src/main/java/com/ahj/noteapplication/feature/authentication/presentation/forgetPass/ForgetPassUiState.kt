@@ -1,4 +1,4 @@
-package com.ahj.noteapplication.feature.authentication.presentations.forgetPass
+package com.ahj.noteapplication.feature.authentication.presentation.forgetPass
 
 
 data class ForgetPassUiState(

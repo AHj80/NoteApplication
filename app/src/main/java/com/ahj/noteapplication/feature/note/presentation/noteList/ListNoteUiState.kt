@@ -6,12 +6,10 @@ import com.mohamedrejeb.richeditor.model.RichTextState
 data class ListNoteUiState(
     val note: List<Note> = emptyList(),
     val statusMessage: String? = null,
-    val message: String? = null,
     val stateSearching: RichTextState = RichTextState(),
     val status: ListScreenStatus = ListScreenStatus.EMPTY,
     val windowHolding: Boolean = false,
     val selectedNote: String? = null,
-    val stateDialog: Boolean = false,
     val isUnsynced: Boolean = false,
     val userEmail: String = "",
     val biometric: Boolean = false

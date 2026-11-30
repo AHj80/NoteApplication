@@ -1,6 +1,4 @@
-package com.ahj.noteapplication.feature.authentication.presentations.auth
-
-import androidx.navigation.NavController
+package com.ahj.noteapplication.feature.authentication.presentation.auth
 
 
 sealed interface AuthenticationUiEvent {
@@ -15,6 +13,7 @@ sealed interface AuthenticationUiEvent {
     object Register : AuthenticationUiEvent
     object Transform : AuthenticationUiEvent
     object ForgetPass : AuthenticationUiEvent
+    data object StatusAfterNavigate : AuthenticationUiEvent
 
 
 

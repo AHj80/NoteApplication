@@ -42,11 +42,16 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -60,6 +65,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
@@ -74,7 +80,6 @@ import com.ahj.noteapplication.app.navigation.LocalSharedTransitionScope
 import com.ahj.noteapplication.app.navigation.Screens
 import com.ahj.noteapplication.core.common.ui.component.CreateResultScreen
 import com.ahj.noteapplication.core.common.ui.component.CreateRichTextField
-import com.ahj.noteapplication.core.common.ui.component.CustomAlertDialog
 import com.ahj.noteapplication.core.common.ui.component.CustomAnimateVisibility
 import com.ahj.noteapplication.core.common.ui.component.CustomProgress
 import com.ahj.noteapplication.core.common.ui.component.GlassCard
@@ -94,9 +99,25 @@ fun ListNoteScreen(
 ) {
 
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val message = viewModel.message
+    val snackState = remember { SnackbarHostState() }
     val drawerState = rememberDrawerState(DrawerValue.Closed)
+    val scope = rememberCoroutineScope()
 
 
+
+    LaunchedEffect(Unit) {
+        message.collect { message ->
+            scope.launch {
+                snackState.currentSnackbarData?.dismiss()
+                snackState.showSnackbar(
+                    message,
+                    duration = SnackbarDuration.Short
+                )
+            }
+
+        }
+    }
 
 
     NavigationDrawer(
@@ -132,6 +153,35 @@ fun ListNoteScreen(
         Scaffold(
             topBar = {
                 NoteTopBar(uiState.stateSearching, uiState.isUnsynced, drawerState)
+            },
+            snackbarHost = {
+                SnackbarHost(snackState) { data ->
+                    Snackbar(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.secondary,
+                        dismissActionContentColor = MaterialTheme.colorScheme.secondary,
+                        shape = RoundedCornerShape(20.dp),
+                        modifier = Modifier
+                            .padding(bottom = 100.dp)
+                            .fillMaxWidth(0.5f)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .padding(10.dp)
+                                .fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
+                        ) {
+                            Text(
+                                data.visuals.message,
+                                style = MaterialTheme.typography.bodyLarge,
+                                textAlign = TextAlign.Center,
+
+                                )
+
+                        }
+                    }
+                }
             },
             containerColor = Color.Transparent,
             modifier = Modifier.systemBarsPadding()
@@ -187,11 +237,6 @@ fun ListNoteScreen(
                 navController.navigate(Screens.CreateScreen(it.state))
             }
         }
-    }
-
-
-    CustomAlertDialog(uiState.message, uiState.stateDialog) {
-        viewModel.onEvent(ListNoteUiEvent.CloseDialog)
     }
 
 

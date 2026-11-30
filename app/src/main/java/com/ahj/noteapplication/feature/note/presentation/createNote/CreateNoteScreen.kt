@@ -744,6 +744,7 @@ private fun AIModalBottom(
         UserActionAI("ترجمه متن", TextActions.TRANSLATE),
         UserActionAI("حل مسئله ریاضی", TextActions.PROCESS_MATH),
         UserActionAI("دستور آشپزی", TextActions.RECIPE),
+        UserActionAI("گزارش اقلام", TextActions.REPORTER)
 
         )
 

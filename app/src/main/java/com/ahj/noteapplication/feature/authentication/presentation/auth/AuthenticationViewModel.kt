@@ -1,4 +1,4 @@
-package com.ahj.noteapplication.feature.authentication.presentations.auth
+package com.ahj.noteapplication.feature.authentication.presentation.auth
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -56,6 +56,10 @@ class AuthenticationViewModel @Inject constructor(
                 register()
             }
 
+            is AuthenticationUiEvent.StatusAfterNavigate->{
+                _uiState.update { it.copy(status = AuthenticationStatus.IDELE) }
+            }
+
             else -> {}
 
         }
@@ -111,6 +115,7 @@ class AuthenticationViewModel @Inject constructor(
                     }
 
                 }
+
         }
 
     }

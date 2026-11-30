@@ -5,5 +5,6 @@ enum class TextActions {
     TRANSLATE,
     LONG,
     PROCESS_MATH,
-    RECIPE
+    RECIPE,
+    REPORTER
 }
