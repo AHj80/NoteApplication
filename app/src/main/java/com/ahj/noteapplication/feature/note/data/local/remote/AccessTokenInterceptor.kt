@@ -20,6 +20,7 @@ class AccessTokenInterceptor @Inject constructor(
         val invocation = request.tag(Invocation::class.java)
 
 
+
         val newRequest = request.newBuilder()
             .header("apikey", BuildConfig.SUPABASE_APIKEY)
             .addHeader("Prefer", "return=representation")

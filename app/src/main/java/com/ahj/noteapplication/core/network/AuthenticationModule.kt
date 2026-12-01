@@ -14,6 +14,7 @@ import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
+
 import retrofit2.Retrofit
 import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
@@ -29,7 +30,8 @@ object AuthenticationModule {
         Log.d("httpLog" , it)
     }.apply {
         level = HttpLoggingInterceptor.Level.BODY
-    }
+        }
+
 
 
     @[Provides Singleton AuthClient]

@@ -9,4 +9,5 @@ data class ForgetPassDto(
     val email: String,
     @SerialName("create_user")
     val createUser: Boolean = false
+
 )

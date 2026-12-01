@@ -34,8 +34,6 @@ class NoteAuthenticator @Inject constructor(
         if (failedToken.isNullOrBlank()) {
             return null
         }
-
-
         if (responseCount(response) >= MAX_ATTEMPTS) {
             return null
         }
@@ -82,7 +80,6 @@ class NoteAuthenticator @Inject constructor(
             return response.request.newBuilder()
                 .header(HEADER, "$TOKEN_TYPE ${body.accessToken}")
                 .build()
-
         }
 
 

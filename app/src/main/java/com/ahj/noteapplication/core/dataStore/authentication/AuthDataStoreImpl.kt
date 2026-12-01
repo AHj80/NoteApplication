@@ -19,6 +19,7 @@ class AuthDataStoreImpl @Inject constructor(
         private val ACCESS_TOKEN = stringPreferencesKey("access_token")
         private val REFRESH_TOKEN = stringPreferencesKey("refresh_token")
         private val TIME_EXPIRE = longPreferencesKey("time_expire")
+
     }
 
     override suspend fun getAccessToken() =
@@ -43,6 +44,7 @@ class AuthDataStoreImpl @Inject constructor(
             it[ACCESS_TOKEN] = access
             it[REFRESH_TOKEN] = refresh
             it[TIME_EXPIRE] = time
+
         }
     }
 

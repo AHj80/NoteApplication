@@ -7,21 +7,8 @@ import com.ahj.noteapplication.core.dataStore.userSettings.UserSetting
 import com.ahj.noteapplication.core.database.MyDatabase
 import com.ahj.noteapplication.core.tokenManager.TokenManager
 import com.ahj.noteapplication.feature.authentication.data.remote.dto.RefreshTokenDto
-import com.ahj.noteapplication.feature.note.data.local.db.DAO.NoteDAO
-import com.ahj.noteapplication.feature.note.data.local.remote.NoteApiService
-import com.ahj.noteapplication.feature.note.data.local.remote.dto.AIRequestDto
-import com.ahj.noteapplication.feature.note.data.local.remote.dto.ChangePassDto
-import com.ahj.noteapplication.feature.note.data.mapper.toDomain
-import com.ahj.noteapplication.feature.note.data.mapper.toDto
-import com.ahj.noteapplication.feature.note.data.mapper.toEntity
-import com.ahj.noteapplication.feature.note.domain.model.Note
 import com.ahj.noteapplication.feature.note.domain.repository.NoteRepository
-import com.ahj.noteapplication.feature.note.worker.NoteWorkerScheduler
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onStart
-import javax.inject.Inject
+
 
 class NoteImplRepository @Inject constructor(
     private val noteDAO: NoteDAO,
@@ -31,6 +18,7 @@ class NoteImplRepository @Inject constructor(
     private val userSettings: UserSetting,
     private val database: MyDatabase,
     private val tokenManager: TokenManager
+
 ) : NoteRepository {
 
 
@@ -189,6 +177,15 @@ class NoteImplRepository @Inject constructor(
     override fun getExistsUnsynced(): Flow<Boolean> {
         return noteDAO.getExistsUnsynced()
     }
+
+    override suspend fun changePassword(pass: String): Result<Unit> {
+        val dto = ChangePassDto(password = pass)
+        return safeHelper.safeNetwork {
+            api.changePassword(dto)
+        }
+    }
+
+
 
     override suspend fun logout() {
         try {

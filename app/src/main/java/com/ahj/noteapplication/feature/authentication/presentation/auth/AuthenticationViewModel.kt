@@ -1,5 +1,7 @@
 package com.ahj.noteapplication.feature.authentication.presentation.auth
 
+
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ahj.noteapplication.feature.authentication.domain.repository.AuthenticationRepository
@@ -56,7 +58,7 @@ class AuthenticationViewModel @Inject constructor(
                 register()
             }
 
-            is AuthenticationUiEvent.StatusAfterNavigate->{
+            is AuthenticationUiEvent.StatusAfterNavigate -> {
                 _uiState.update { it.copy(status = AuthenticationStatus.IDELE) }
             }
 
@@ -71,7 +73,7 @@ class AuthenticationViewModel @Inject constructor(
 
         viewModelScope.launch {
             _uiState.update { it.copy(status = AuthenticationStatus.LOADING, error = null) }
-            repository.login(state.stateEmail , state.statePass)
+            repository.login(state.stateEmail, state.statePass)
                 .onSuccess {
                     _uiState.update {
                         it.copy(
@@ -97,7 +99,7 @@ class AuthenticationViewModel @Inject constructor(
         val state = _uiState.value
         viewModelScope.launch {
             _uiState.update { it.copy(status = AuthenticationStatus.LOADING, message = null) }
-            repository.register(state.stateEmail , state.statePass)
+            repository.register(state.stateEmail, state.statePass)
                 .onSuccess {
                     _uiState.update {
                         it.copy(

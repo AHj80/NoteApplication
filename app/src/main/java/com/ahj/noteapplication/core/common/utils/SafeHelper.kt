@@ -76,6 +76,7 @@ class SafeHelper @Inject constructor() {
                 else -> "خطای سرور با کد: ${e.code()}"
             }
             Result.failure(Exception(exception))
+
         } catch (_: IOException) {
             Result.failure(Exception("اتصال اینترنت خود را بررسی کنید."))
         } catch (e: Exception) {

@@ -134,6 +134,7 @@ class ListNoteViewModel @Inject constructor(
     private fun validatingBiometric(state: Boolean) {
         viewModelScope.launch {
             userSettings.changeBiometricEnabled(state)
+
         }
     }
 

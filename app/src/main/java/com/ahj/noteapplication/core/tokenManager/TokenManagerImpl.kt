@@ -18,7 +18,6 @@ class TokenManagerImpl @Inject constructor(
         authDataStore.saveToken(access, refresh, timeExpire)
     }
 
-
     override suspend fun getAccessToken(): String? {
 
         val accessKey = authDataStore.getAccessToken() ?: return null
@@ -44,7 +43,6 @@ class TokenManagerImpl @Inject constructor(
     }
 
     override suspend fun getTimeExpire() = authDataStore.getTimeExpire()
-
 
     override suspend fun deleteTokens() = authDataStore.deleteTokens()
 
