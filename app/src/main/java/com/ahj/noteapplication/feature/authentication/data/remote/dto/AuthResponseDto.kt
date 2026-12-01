@@ -9,5 +9,7 @@ data class AuthResponseDto(
     val accessToken: String,
     @SerialName("refresh_token")
     val refreshToken: String,
+    @SerialName("expires_in")
+    val expireIn: Long,
     val user: UserSessionDto
 )

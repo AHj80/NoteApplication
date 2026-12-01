@@ -27,7 +27,7 @@ class AuthenticationRepositoryImpl @Inject constructor(
             api.login(dto = dto)
         }.map { response ->
 
-            tokenManager.saveToken(response.accessToken, response.refreshToken)
+            tokenManager.saveToken(response.accessToken, response.refreshToken , response.expireIn)
             userSetting.saveUserData(response.user.email, response.user.id)
         }
     }
@@ -45,7 +45,7 @@ class AuthenticationRepositoryImpl @Inject constructor(
         return safeHelper.safeNetwork {
             api.verifyingOtp(dto)
         }.map { response ->
-            tokenManager.saveToken(response.accessToken, response.refreshToken)
+            tokenManager.saveToken(response.accessToken, response.refreshToken , response.expireIn)
             userSetting.saveUserData(response.user.email, response.user.id)
         }
     }
@@ -69,7 +69,7 @@ class AuthenticationRepositoryImpl @Inject constructor(
         return safeHelper.safeNetwork {
             api.verifyingOtp(dto)
         }.map { response ->
-            tokenManager.saveToken(response.accessToken, response.refreshToken)
+            tokenManager.saveToken(response.accessToken, response.refreshToken , response.expireIn)
             userSetting.saveUserData(response.user.email, response.user.id)
         }
     }

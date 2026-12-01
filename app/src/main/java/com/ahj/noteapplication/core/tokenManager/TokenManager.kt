@@ -7,7 +7,9 @@ interface TokenManager {
 
     suspend fun getRefreshToken(): String?
 
-    suspend fun saveToken(access: String , refresh : String)
+    suspend fun getTimeExpire(): Long?
+
+    suspend fun saveToken(access: String , refresh : String , expireIn: Long)
 
     suspend fun deleteTokens()
 

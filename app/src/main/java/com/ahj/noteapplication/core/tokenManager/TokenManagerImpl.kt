@@ -11,10 +11,11 @@ class TokenManagerImpl @Inject constructor(
     private val cryptoManager: CryptoManager
 ) : TokenManager {
 
-    override suspend fun saveToken(access: String, refresh: String) {
+    override suspend fun saveToken(access: String, refresh: String, expireIn: Long) {
         val access = cryptoManager.encrypt(access)
         val refresh = cryptoManager.encrypt(refresh)
-        authDataStore.saveToken(access, refresh)
+        val timeExpire = System.currentTimeMillis() + (expireIn * 1000L)
+        authDataStore.saveToken(access, refresh, timeExpire)
     }
 
 
@@ -41,6 +42,9 @@ class TokenManagerImpl @Inject constructor(
         }
         return refreshToken
     }
+
+    override suspend fun getTimeExpire() = authDataStore.getTimeExpire()
+
 
     override suspend fun deleteTokens() = authDataStore.deleteTokens()
 

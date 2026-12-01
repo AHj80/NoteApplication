@@ -74,7 +74,7 @@ class NoteAuthenticator @Inject constructor(
 
             val body = newToken.body() ?: return null
             runBlocking {
-                tokenManager.saveToken(body.accessToken, body.refreshToken)
+                tokenManager.saveToken(body.accessToken, body.refreshToken, body.expireIn)
                 userSetting.saveUserData(body.user.email, body.user.id)
             }
 

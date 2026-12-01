@@ -5,6 +5,8 @@ import com.ahj.noteapplication.core.common.utils.PublicClient
 import com.ahj.noteapplication.core.common.utils.SafeHelper
 import com.ahj.noteapplication.core.dataStore.userSettings.UserSetting
 import com.ahj.noteapplication.core.database.MyDatabase
+import com.ahj.noteapplication.core.tokenManager.TokenManager
+import com.ahj.noteapplication.feature.authentication.data.remote.dto.RefreshTokenDto
 import com.ahj.noteapplication.feature.note.data.local.db.DAO.NoteDAO
 import com.ahj.noteapplication.feature.note.data.local.remote.NoteApiService
 import com.ahj.noteapplication.feature.note.data.local.remote.dto.AIRequestDto
@@ -28,6 +30,7 @@ class NoteImplRepository @Inject constructor(
     private val worker: NoteWorkerScheduler,
     private val userSettings: UserSetting,
     private val database: MyDatabase,
+    private val tokenManager: TokenManager
 ) : NoteRepository {
 
 
@@ -187,23 +190,54 @@ class NoteImplRepository @Inject constructor(
         return noteDAO.getExistsUnsynced()
     }
 
+    override suspend fun logout() {
+        try {
+            userSettings.deleteUserSetting()
+            database.clearAllTables()
+        } catch (e: Exception) {
+            Log.e("ERROR_LOGOUT", e.message.toString())
+        }
+    }
+
     override suspend fun changePassword(pass: String): Result<Unit> {
         val dto = ChangePassDto(password = pass)
+        if (needRefresh()){
+            val request = sessionRequest()
+            if (request.isFailure){
+                return request
+            }
+        }
+
         return safeHelper.safeNetwork {
             api.changePassword(dto)
         }
     }
 
-
-
-    override suspend fun logout() {
-        try {
-            userSettings.deleteUserSetting()
-            database.clearAllTables()
-        }catch (e: Exception){
-            Log.e("ERROR_LOGOUT",e.message.toString())
-        }
+    private suspend fun needRefresh(): Boolean {
+        val expireIn = tokenManager.getTimeExpire()
+        val currentTime = System.currentTimeMillis()
+        val needRefresh = (expireIn != null && expireIn > 0L && currentTime >= (expireIn - 60_000L))
+        return needRefresh
     }
 
-
+    private suspend fun sessionRequest(): Result<Unit> {
+        val refresh = tokenManager.getRefreshToken()
+        if (refresh.isNullOrBlank()) return Result.failure(Exception("expired session"))
+       return safeHelper.safeNetwork {
+            api.refreshToken(dto = RefreshTokenDto(refresh))
+        }.fold(
+            onSuccess = { response ->
+                tokenManager.saveToken(
+                    response.accessToken,
+                    response.refreshToken,
+                    response.expireIn
+                )
+                Result.success(Unit)
+            },
+            onFailure = {
+                tokenManager.deleteTokens()
+                Result.failure(it)
+            }
+        )
+    }
 }
