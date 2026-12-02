@@ -1,6 +1,5 @@
 package com.ahj.noteapplication.core.network
 
-import android.util.Log
 import com.ahj.noteapplication.BuildConfig
 import com.ahj.noteapplication.core.common.utils.AuthClient
 import com.ahj.noteapplication.feature.authentication.data.remote.AuthApiService
@@ -13,8 +12,6 @@ import dagger.hilt.components.SingletonComponent
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
-import okhttp3.logging.HttpLoggingInterceptor
-
 import retrofit2.Retrofit
 import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
@@ -26,13 +23,6 @@ object AuthenticationModule {
 
     private const val BASE_URL = BuildConfig.SUPABASE_URL
 
-    private val logging = HttpLoggingInterceptor{
-        Log.d("httpLog" , it)
-    }.apply {
-        level = HttpLoggingInterceptor.Level.BODY
-        }
-
-
 
     @[Provides Singleton AuthClient]
     fun provideAuthClient(
@@ -43,7 +33,6 @@ object AuthenticationModule {
             .writeTimeout(35, TimeUnit.SECONDS)
             .connectTimeout(35, TimeUnit.SECONDS)
             .addInterceptor(apiKey)
-            .addInterceptor(logging)
             .build()
 
 

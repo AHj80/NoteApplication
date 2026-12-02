@@ -2,6 +2,8 @@ package com.ahj.noteapplication.feature.note.presentation.createNote
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -122,12 +124,15 @@ fun CreateNoteScreen(
                 .navigationBarsPadding()
                 .padding(bottom = 5.dp)
                 .sharedElement(
-                    rememberSharedContentState(
-                        "note_${createUiState.currentId}"
-                    ),
-                    animateScope,
-                    boundsTransform = { _, _ -> tween(500) },
-                    placeholderSize = SharedTransitionScope.PlaceholderSize.AnimatedSize
+                    sharedContentState = rememberSharedContentState("note_${createUiState.currentId}"),
+                    animatedVisibilityScope = animateScope,
+                    boundsTransform = { _, _ ->
+                        spring(
+                            dampingRatio = Spring.DampingRatioNoBouncy,
+                            stiffness = Spring.StiffnessLow
+                        )
+                    },
+                    placeholderSize = SharedTransitionScope.PlaceholderSize.ContentSize
                 )
                 .then(
                     if (windowSize == WindowWidthSizeClass.Compact)

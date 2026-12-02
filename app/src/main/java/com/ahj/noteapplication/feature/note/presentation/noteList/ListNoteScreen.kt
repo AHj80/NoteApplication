@@ -3,6 +3,8 @@ package com.ahj.noteapplication.feature.note.presentation.noteList
 import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -407,11 +409,14 @@ fun NoteItem(
                 modifier = Modifier
                     .clip(RoundedCornerShape(20.dp))
                     .sharedElement(
-                        rememberSharedContentState(
-                            "note_${note.id}"
-                        ),
-                        animateScope,
-                        boundsTransform = { _, _ -> tween(500) },
+                        sharedContentState = rememberSharedContentState("note_${note.id}"),
+                        animatedVisibilityScope = animateScope,
+                        boundsTransform = { _, _ ->
+                            spring(
+                                dampingRatio = Spring.DampingRatioNoBouncy,
+                                stiffness = Spring.StiffnessLow
+                            )
+                        },
                         placeholderSize = SharedTransitionScope.PlaceholderSize.ContentSize
                     ),
                 glassClick = glassClick,
