@@ -23,6 +23,8 @@ local.properties
 .gradle/
 /app/google-services.json
 .kotlin
+/app/release/app-release.apk
+/app/release/output-metadata.json
 
 
 
