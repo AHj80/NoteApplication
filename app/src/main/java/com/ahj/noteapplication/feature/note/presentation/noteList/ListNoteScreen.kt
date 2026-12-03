@@ -245,7 +245,7 @@ fun ListNoteScreen(
 
 
 @Composable
-fun NoteTopBar(
+private fun NoteTopBar(
     state: RichTextState,
     isUnsynced: Boolean,
     drawerState: DrawerState
@@ -328,7 +328,7 @@ fun NoteTopBar(
 
 
 @Composable
-fun SampleNotes(
+private fun SampleNotes(
     item: List<Note>,
     onEvent: (ListNoteUiEvent) -> Unit
 ) {
@@ -382,7 +382,7 @@ fun SampleNotes(
 }
 
 @Composable
-fun NoteItem(
+private fun NoteItem(
     note: Note,
     modifier: Modifier = Modifier,
     glassClick: () -> Unit,
@@ -487,7 +487,7 @@ fun NoteItem(
 
 
 @Composable
-fun BottomBar(
+private fun BottomBar(
     onEvent: (ListNoteUiEvent) -> Unit
 ) {
 
